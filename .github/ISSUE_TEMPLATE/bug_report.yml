@@ -1,0 +1,43 @@
+name: Bug report
+description: 报告可复现的 PlanMode Pro 问题
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 请勿在公开 Issue 中提交未修复的安全漏洞；安全问题请参阅 SECURITY.md。
+  - type: input
+    id: version
+    attributes:
+      label: PlanMode Pro 版本
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: 宿主
+      options:
+        - Codex desktop
+        - ChatGPT Web
+        - Other supported host
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+    validations:
+      required: true

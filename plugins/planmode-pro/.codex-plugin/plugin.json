@@ -1,0 +1,22 @@
+{
+  "name": "planmode-pro",
+  "version": "0.1.0",
+  "description": "Render compact, adaptive decision gates inline in ChatGPT Plan Mode without a backend.",
+  "author": {
+    "name": "PlanMode Pro contributors"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "PlanMode Pro",
+    "shortDescription": "Inline Plan Mode decision gates with six validated question types.",
+    "longDescription": "Creates compact ChatGPT-native decision cards for adaptive, structured planning rounds without external services or storage.",
+    "developerName": "PlanMode Pro",
+    "category": "Productivity",
+    "capabilities": [
+      "Inline Plan Mode decision gates",
+      "Six validated question types",
+      "Offline, no-service rendering"
+    ],
+    "defaultPrompt": "Use PlanMode Pro to clarify the current high-impact Plan Mode decisions."
+  }
+}

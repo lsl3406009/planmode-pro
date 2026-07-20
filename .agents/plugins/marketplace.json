@@ -1,0 +1,20 @@
+{
+  "name": "planmode-pro",
+  "interface": {
+    "displayName": "PlanMode Pro"
+  },
+  "plugins": [
+    {
+      "name": "planmode-pro",
+      "source": {
+        "source": "local",
+        "path": "./plugins/planmode-pro"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

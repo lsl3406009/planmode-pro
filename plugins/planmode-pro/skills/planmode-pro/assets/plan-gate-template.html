@@ -1,0 +1,1327 @@
+<div id="pmv-six-type-demo"></div>
+
+<style>
+  #pmv-six-type-demo {
+    width: 100%;
+    color: var(--foreground);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI", sans-serif);
+    font-size: 13px;
+    line-height: 1.4;
+    --pmv-surface: color-mix(in srgb, var(--card) 95%, var(--foreground) 5%);
+    --pmv-soft: color-mix(in srgb, var(--foreground) 4%, transparent);
+    --pmv-soft-hover: color-mix(in srgb, var(--foreground) 7%, transparent);
+    --pmv-selected: color-mix(in srgb, var(--primary) 14%, transparent);
+    --pmv-selected-border: color-mix(in srgb, var(--primary) 58%, var(--border));
+  }
+
+  #pmv-six-type-demo *,
+  #pmv-six-type-demo *::before,
+  #pmv-six-type-demo *::after {
+    box-sizing: border-box;
+  }
+
+  #pmv-six-type-demo button,
+  #pmv-six-type-demo input,
+  #pmv-six-type-demo textarea {
+    font: inherit;
+  }
+
+  #pmv-six-type-demo button {
+    color: inherit;
+  }
+
+  #pmv-six-type-demo .pmv-shell {
+    position: relative;
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    padding: 12px 13px 10px;
+    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--pmv-surface);
+    box-shadow: 0 10px 26px color-mix(in srgb, #000 18%, transparent), inset 0 1px 0 color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-header,
+  #pmv-six-type-demo .pmv-pager,
+  #pmv-six-type-demo .pmv-inline,
+  #pmv-six-type-demo .pmv-allocation-summary,
+  #pmv-six-type-demo .pmv-allocation-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #pmv-six-type-demo .pmv-header,
+  #pmv-six-type-demo .pmv-allocation-summary,
+  #pmv-six-type-demo .pmv-allocation-label {
+    justify-content: space-between;
+  }
+
+  #pmv-six-type-demo .pmv-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  #pmv-six-type-demo .pmv-eyebrow {
+    margin: 0 0 2px;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  #pmv-six-type-demo h2 {
+    max-width: 100%;
+    margin: 0;
+    color: var(--foreground);
+    font-size: 13.5px;
+    font-weight: 650;
+    line-height: 1.42;
+  }
+
+  #pmv-six-type-demo .pmv-step-label {
+    flex: 0 0 auto;
+    color: var(--muted-foreground);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #pmv-six-type-demo .pmv-meta {
+    display: grid;
+    flex: 0 0 auto;
+    justify-items: end;
+    gap: 3px;
+  }
+
+  #pmv-six-type-demo .pmv-type-badge {
+    display: inline-flex;
+    min-height: 20px;
+    align-items: center;
+    padding: 1px 7px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--pmv-soft);
+    color: var(--foreground);
+    font-size: 10.5px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+
+  #pmv-six-type-demo fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  #pmv-six-type-demo legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  #pmv-six-type-demo .pmv-question,
+  #pmv-six-type-demo .pmv-stack,
+  #pmv-six-type-demo .pmv-choice-stack,
+  #pmv-six-type-demo .pmv-ranking-stack,
+  #pmv-six-type-demo .pmv-matrix-stack,
+  #pmv-six-type-demo .pmv-allocation-stack {
+    display: grid;
+    gap: 5px;
+  }
+
+  #pmv-six-type-demo .pmv-error,
+  #pmv-six-type-demo .pmv-live {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  #pmv-six-type-demo .pmv-error {
+    min-height: 0;
+    color: var(--destructive);
+  }
+
+  #pmv-six-type-demo .pmv-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  #pmv-six-type-demo .pmv-choice-row,
+  #pmv-six-type-demo .pmv-ranking-row,
+  #pmv-six-type-demo .pmv-matrix-row {
+    display: grid;
+    grid-template-columns: 27px minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    min-height: 34px;
+  }
+
+  #pmv-six-type-demo .pmv-choice-row {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  #pmv-six-type-demo .pmv-node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--pmv-surface);
+    color: var(--muted-foreground);
+    font-size: 10.5px;
+    font-weight: 550;
+    line-height: 1;
+  }
+
+  #pmv-six-type-demo .pmv-node.pmv-multi {
+    border-radius: 6px;
+  }
+
+  #pmv-six-type-demo .pmv-node.pmv-active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  #pmv-six-type-demo .pmv-surface {
+    display: flex;
+    min-width: 0;
+    min-height: 34px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+    border-radius: 12px;
+    background: var(--pmv-soft);
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  #pmv-six-type-demo .pmv-choice-row:hover .pmv-surface,
+  #pmv-six-type-demo .pmv-ranking-row:hover .pmv-surface {
+    border-color: var(--border);
+    background: var(--pmv-soft-hover);
+  }
+
+  #pmv-six-type-demo .pmv-choice-row.pmv-selected .pmv-surface,
+  #pmv-six-type-demo .pmv-ranking-row.pmv-dragging .pmv-surface {
+    border-color: var(--pmv-selected-border);
+    background: var(--pmv-selected);
+  }
+
+  #pmv-six-type-demo .pmv-option-copy {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #pmv-six-type-demo .pmv-option-label {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #pmv-six-type-demo .pmv-recommended {
+    flex: 0 0 auto;
+    color: var(--primary);
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+
+  #pmv-six-type-demo .pmv-info-indicator {
+    display: inline-grid;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border: 1.5px solid color-mix(in srgb, var(--primary) 72%, var(--border));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+    color: var(--primary);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  #pmv-six-type-demo .pmv-info-indicator[data-tooltip] {
+    cursor: inherit;
+  }
+
+  #pmv-six-type-demo .pmv-info-indicator[data-tooltip]:hover {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-question-info {
+    margin-left: 4px;
+    vertical-align: -2px;
+  }
+
+  #pmv-six-type-demo .pmv-other-input {
+    width: calc(100% - 27px);
+    min-height: 34px;
+    margin: 0 0 2px 27px;
+    padding: 7px 10px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  #pmv-six-type-demo .pmv-ranking-row {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: opacity 120ms ease;
+  }
+
+  #pmv-six-type-demo .pmv-ranking-row:active {
+    cursor: grabbing;
+  }
+
+  #pmv-six-type-demo .pmv-ranking-row.pmv-drag-placeholder {
+    opacity: .24;
+  }
+
+  #pmv-six-type-demo .pmv-drag-ghost {
+    position: absolute;
+    z-index: 50;
+    pointer-events: none;
+    cursor: grabbing;
+    will-change: transform;
+  }
+
+  #pmv-six-type-demo .pmv-drag-ghost .pmv-surface {
+    border-color: var(--pmv-selected-border);
+    background: var(--pmv-selected);
+    box-shadow: 0 12px 26px color-mix(in srgb, #000 22%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-ranking-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+  }
+
+  #pmv-six-type-demo .pmv-icon-action,
+  #pmv-six-type-demo .pmv-circle-nav,
+  #pmv-six-type-demo .pmv-dot,
+  #pmv-six-type-demo .pmv-primary {
+    border: 0;
+    cursor: pointer;
+  }
+
+  #pmv-six-type-demo .pmv-icon-action {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 16px;
+  }
+
+  #pmv-six-type-demo .pmv-icon-action:hover:not(:disabled) {
+    background: var(--pmv-soft-hover);
+    color: var(--foreground);
+  }
+
+  #pmv-six-type-demo .pmv-icon-action:disabled,
+  #pmv-six-type-demo .pmv-circle-nav:disabled,
+  #pmv-six-type-demo .pmv-primary:disabled {
+    cursor: default;
+    opacity: .38;
+  }
+
+  #pmv-six-type-demo .pmv-matrix-row {
+    align-items: start;
+  }
+
+  #pmv-six-type-demo .pmv-matrix-surface {
+    display: grid;
+    gap: 6px;
+    padding: 8px 9px;
+    border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+    border-radius: 12px;
+    background: var(--pmv-soft);
+  }
+
+  #pmv-six-type-demo .pmv-matrix-options,
+  #pmv-six-type-demo .pmv-scale-options {
+    display: grid;
+    gap: 5px;
+  }
+
+  #pmv-six-type-demo .pmv-matrix-option,
+  #pmv-six-type-demo .pmv-scale-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  #pmv-six-type-demo .pmv-matrix-option:hover,
+  #pmv-six-type-demo .pmv-scale-option:hover {
+    background: var(--pmv-soft-hover);
+    color: var(--foreground);
+  }
+
+  #pmv-six-type-demo .pmv-matrix-option.pmv-selected,
+  #pmv-six-type-demo .pmv-scale-option.pmv-selected {
+    border-color: var(--pmv-selected-border);
+    background: var(--pmv-selected);
+    color: var(--foreground);
+  }
+
+  #pmv-six-type-demo .pmv-scale-options {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  #pmv-six-type-demo .pmv-scale-option {
+    min-height: 46px;
+    text-align: center;
+  }
+
+  #pmv-six-type-demo .pmv-scale-number {
+    display: block;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  #pmv-six-type-demo .pmv-allocation-summary {
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--pmv-soft);
+    color: var(--muted-foreground);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #pmv-six-type-demo .pmv-allocation-summary.pmv-ok {
+    border-color: var(--pmv-selected-border);
+    color: var(--foreground);
+  }
+
+  #pmv-six-type-demo .pmv-allocation-row {
+    display: grid;
+    gap: 4px;
+    padding: 2px 0;
+  }
+
+  #pmv-six-type-demo .pmv-allocation-label {
+    color: var(--foreground);
+    font-size: 12px;
+  }
+
+  #pmv-six-type-demo .pmv-allocation-name {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #pmv-six-type-demo .pmv-allocation-output {
+    color: var(--foreground);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #pmv-six-type-demo .pmv-allocation-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #pmv-six-type-demo input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+  }
+
+  #pmv-six-type-demo .pmv-number-input {
+    width: 64px;
+    min-height: 34px;
+    padding: 4px 7px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    background: var(--background);
+    color: var(--foreground);
+    text-align: right;
+  }
+
+  #pmv-six-type-demo .pmv-pager {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 30px auto;
+    gap: 7px;
+    margin-top: 2px;
+  }
+
+  #pmv-six-type-demo .pmv-circle-nav {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  #pmv-six-type-demo .pmv-circle-nav:hover:not(:disabled) {
+    border-color: var(--pmv-selected-border);
+    color: var(--primary);
+  }
+
+  #pmv-six-type-demo .pmv-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  #pmv-six-type-demo .pmv-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--foreground) 16%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-dot.pmv-done {
+    background: color-mix(in srgb, var(--primary) 48%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-dot.pmv-current {
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--primary);
+    background: transparent;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-dot.pmv-current.pmv-done {
+    background: var(--primary);
+  }
+
+  #pmv-six-type-demo .pmv-primary {
+    display: inline-flex;
+    min-width: 92px;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  #pmv-six-type-demo .pmv-primary:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+
+  #pmv-six-type-demo .pmv-summary-strip {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 9px;
+    min-height: 56px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--pmv-surface);
+    box-shadow: 0 10px 26px color-mix(in srgb, #000 18%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-complete-icon {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 700;
+  }
+
+  #pmv-six-type-demo .pmv-complete-title,
+  #pmv-six-type-demo .pmv-complete-copy {
+    margin: 0;
+  }
+
+  #pmv-six-type-demo .pmv-complete-title {
+    font-weight: 650;
+  }
+
+  #pmv-six-type-demo .pmv-complete-copy,
+  #pmv-six-type-demo .pmv-complete-chevron {
+    color: var(--muted-foreground);
+    font-size: 11.5px;
+  }
+
+  #pmv-six-type-demo button:focus-visible,
+  #pmv-six-type-demo input:focus-visible,
+  #pmv-six-type-demo textarea:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--primary) 72%, transparent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 480px) {
+    #pmv-six-type-demo .pmv-shell {
+      padding: 11px 10px 9px;
+    }
+
+    #pmv-six-type-demo .pmv-scale-options {
+      grid-template-columns: repeat(5, minmax(46px, 1fr));
+    }
+
+    #pmv-six-type-demo .pmv-matrix-options {
+      grid-template-columns: 1fr !important;
+    }
+
+    #pmv-six-type-demo .pmv-pager {
+      grid-template-columns: 30px minmax(0, 1fr) 30px;
+    }
+
+    #pmv-six-type-demo .pmv-primary {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #pmv-six-type-demo .pmv-surface,
+    #pmv-six-type-demo .pmv-ranking-row {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById("pmv-six-type-demo");
+    if (!root) return;
+
+    const gate = __PLANMODE_GATE_DATA__;
+
+    const state = {
+      currentIndex: 0,
+      answers: {},
+      error: "",
+      liveMessage: "",
+      submitting: false,
+      submitted: false,
+      submission: null,
+      answered: new Set(),
+      drag: null
+    };
+
+    gate.questions.forEach((question) => {
+      if (question.type === "ranking") {
+        state.answers[question.id] = { type: question.type, itemIds: question.items.map((item) => item.id) };
+      }
+      if (question.type === "scale_choice") {
+        state.answers[question.id] = { type: question.type, valueId: question.defaultValueId };
+      }
+      if (question.type === "allocation") {
+        const values = Object.fromEntries(question.items.map((item) => [item.id, item.defaultValue]));
+        const totalWeight = Object.values(values).reduce((sum, value) => sum + Number(value), 0);
+        state.answers[question.id] = {
+          type: question.type,
+          values,
+          totalWeight,
+          ratios: Object.fromEntries(question.items.map((item) => [item.id, item.defaultValue / totalWeight]))
+        };
+      }
+    });
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function optionById(question, id) {
+      return question.options?.find((option) => option.id === id);
+    }
+
+    function itemById(question, id) {
+      return question.items?.find((item) => item.id === id);
+    }
+
+    function currentQuestion() {
+      return gate.questions[state.currentIndex];
+    }
+
+    function questionTypeLabel(type) {
+      return ({
+        single_choice: "单选",
+        multi_choice: "多选",
+        ranking: "排序",
+        matrix_choice: "矩阵",
+        scale_choice: "量表",
+        allocation: "权重分配"
+      })[type] ?? type;
+    }
+
+    function formatRatio(value) {
+      return `${Math.round(value * 1000) / 10}%`;
+    }
+
+    function allocationSnapshot(question) {
+      const values = state.answers[question.id]?.values ?? {};
+      const totalWeight = question.items.reduce((sum, item) => sum + Number(values[item.id] ?? 0), 0);
+      const ratios = Object.fromEntries(question.items.map((item) => [
+        item.id,
+        totalWeight > 0 ? Number(values[item.id] ?? 0) / totalWeight : 0
+      ]));
+      return { totalWeight, ratios };
+    }
+
+    function syncAllocationAnswer(question) {
+      const snapshot = allocationSnapshot(question);
+      state.answers[question.id].totalWeight = snapshot.totalWeight;
+      state.answers[question.id].ratios = snapshot.ratios;
+      return snapshot;
+    }
+
+    function validate(question) {
+      const answer = state.answers[question.id];
+      if (question.type === "single_choice") {
+        if (!answer?.optionId) return "请选择一个选项。";
+        if (answer.optionId === "__other__" && !answer.otherText?.trim()) return "请填写“其他”的具体内容。";
+      }
+      if (question.type === "multi_choice") {
+        const count = answer?.optionIds?.length ?? 0;
+        if (count < question.minSelections) return `请至少选择 ${question.minSelections} 项。`;
+        if (count > question.maxSelections) return `最多选择 ${question.maxSelections} 项。`;
+        if (answer.optionIds.includes("__other__") && !answer.otherText?.trim()) return "请填写“其他”的具体内容。";
+        if (new Set(answer.optionIds).size !== count) return "选项不能重复。";
+      }
+      if (question.type === "ranking") {
+        const ids = answer?.itemIds ?? [];
+        const expected = question.items.map((item) => item.id);
+        if (ids.length !== expected.length || new Set(ids).size !== expected.length || expected.some((id) => !ids.includes(id))) {
+          return "排序必须包含全部项目且不能重复。";
+        }
+      }
+      if (question.type === "matrix_choice") {
+        const selections = answer?.selections ?? {};
+        if (question.rows.some((row) => !question.columns.some((column) => column.id === selections[row.id]))) {
+          return "请完成矩阵中的每一行。";
+        }
+      }
+      if (question.type === "scale_choice") {
+        if (!question.values.some((value) => value.id === answer?.valueId)) return "请选择有效的量表值。";
+      }
+      if (question.type === "allocation") {
+        const values = answer?.values ?? {};
+        const ids = question.items.map((item) => item.id);
+        const aligned = (value) => Math.abs((value - question.min) / question.step - Math.round((value - question.min) / question.step)) < 0.000001;
+        if (Object.keys(values).length !== ids.length || ids.some((id) => {
+          const value = Number(values[id]);
+          return !Number.isFinite(value) || value < question.min || value > question.max || !aligned(value);
+        })) {
+          return `请为每一项填写 ${question.min}–${question.max} 范围内的有效权值。`;
+        }
+        if (ids.reduce((sum, id) => sum + Number(values[id]), 0) <= 0) return "总权值必须大于 0。";
+      }
+      return "";
+    }
+
+    function allValid() {
+      return gate.questions.every((question) => !validate(question));
+    }
+
+    function isAnswered(question) {
+      return state.answered.has(question.id) && !validate(question);
+    }
+
+    function markAnswered(question) {
+      state.answered.add(question.id);
+    }
+
+    function renderChoice(question, multiple) {
+      const answer = state.answers[question.id] ?? (multiple
+        ? { type: question.type, optionIds: [], otherText: "" }
+        : { type: question.type, optionId: "", otherText: "" });
+      const selected = multiple ? answer.optionIds : [answer.optionId];
+      const options = [...question.options, ...(question.allowOther ? [{ id: "__other__", label: "其他", description: question.otherDescription }] : [])];
+      return `
+        <fieldset class="pmv-choice-stack">
+          <legend>${escapeHtml(question.prompt)}</legend>
+          ${options.map((option, index) => `
+            <button type="button" class="pmv-choice-row ${selected.includes(option.id) ? "pmv-selected" : ""}" data-choice-id="${escapeHtml(option.id)}" aria-label="${escapeHtml(option.label)}。说明：${escapeHtml(option.description)}" aria-pressed="${selected.includes(option.id)}">
+              <span class="pmv-node ${multiple ? "pmv-multi" : ""} ${selected.includes(option.id) ? "pmv-active" : ""}" aria-hidden="true">${selected.includes(option.id) && multiple ? "✓" : option.id === "__other__" ? "✎" : index + 1}</span>
+              <span class="pmv-surface">
+                <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(option.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(option.description)}" aria-hidden="true">!</i></span>
+                ${option.recommended ? '<span class="pmv-recommended">推荐</span>' : ""}
+              </span>
+            </button>`).join("")}
+          ${selected.includes("__other__") ? `
+            <textarea class="pmv-other-input" id="${question.id}-other" rows="2" aria-label="其他内容" placeholder="写一个更合适的选项">${escapeHtml(answer.otherText ?? "")}</textarea>
+          ` : ""}
+        </fieldset>`;
+    }
+
+    function renderRanking(question) {
+      const answer = state.answers[question.id];
+      return `
+        <fieldset class="pmv-ranking-stack">
+          <legend>${escapeHtml(question.prompt)}</legend>
+          <div class="pmv-ranking-stack" id="${question.id}-list" role="list">
+            ${answer.itemIds.map((id, index) => {
+              const item = itemById(question, id);
+              return `
+                <div class="pmv-ranking-row" data-rank-id="${escapeHtml(id)}" data-rank-drag="${escapeHtml(id)}" role="listitem" aria-label="第 ${index + 1} 位：${escapeHtml(item.label)}。说明：${escapeHtml(item.description)} 可拖动调整。">
+                  <span class="pmv-node pmv-rank-number" aria-hidden="true">${index + 1}</span>
+                  <span class="pmv-surface">
+                    <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(item.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(item.description)}" aria-hidden="true">!</i></span>
+                    <span class="pmv-ranking-actions">
+                      <button class="pmv-icon-action" type="button" data-rank-move="up" data-rank-id="${escapeHtml(id)}" ${index === 0 ? "disabled" : ""} aria-label="上移 ${escapeHtml(item.label)}">↑</button>
+                      <button class="pmv-icon-action" type="button" data-rank-move="down" data-rank-id="${escapeHtml(id)}" ${index === answer.itemIds.length - 1 ? "disabled" : ""} aria-label="下移 ${escapeHtml(item.label)}">↓</button>
+                    </span>
+                  </span>
+                </div>`;
+            }).join("")}
+          </div>
+        </fieldset>`;
+    }
+
+
+    function renderMatrix(question) {
+      const answer = state.answers[question.id] ?? { type: question.type, selections: {} };
+      return `
+        <fieldset class="pmv-matrix-stack">
+          <legend>${escapeHtml(question.prompt)}</legend>
+          ${question.rows.map((row, rowIndex) => `
+            <div class="pmv-matrix-row">
+              <span class="pmv-node ${answer.selections[row.id] ? "pmv-active" : ""}" aria-hidden="true">${rowIndex + 1}</span>
+              <div class="pmv-matrix-surface">
+                <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(row.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(row.description)}" aria-hidden="true">!</i></span>
+                <div class="pmv-matrix-options" role="radiogroup" aria-label="${escapeHtml(row.label)}。说明：${escapeHtml(row.description)}" style="grid-template-columns:repeat(${question.columns.length},minmax(0,1fr))">
+                  ${question.columns.map((column) => `<button type="button" class="pmv-matrix-option ${answer.selections[row.id] === column.id ? "pmv-selected" : ""}" data-matrix-row="${escapeHtml(row.id)}" data-matrix-column="${escapeHtml(column.id)}" role="radio" aria-label="${escapeHtml(column.label)}。说明：${escapeHtml(column.description)}" aria-checked="${answer.selections[row.id] === column.id}"><span class="pmv-option-label"><span>${escapeHtml(column.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(column.description)}" aria-hidden="true">!</i></span></button>`).join("")}
+                </div>
+              </div>
+            </div>`).join("")}
+        </fieldset>`;
+    }
+
+    function renderScale(question) {
+      const answer = state.answers[question.id];
+      return `
+        <fieldset class="pmv-stack">
+          <legend>${escapeHtml(question.prompt)}</legend>
+          <div class="pmv-scale-options" role="radiogroup" aria-label="${escapeHtml(question.prompt)}" style="grid-template-columns:repeat(${question.values.length},minmax(0,1fr))">
+            ${question.values.map((value) => `
+              <button type="button" class="pmv-scale-option ${answer.valueId === value.id ? "pmv-selected" : ""}" data-scale-id="${escapeHtml(value.id)}" role="radio" aria-label="${escapeHtml(value.label)}。说明：${escapeHtml(value.description)}" aria-checked="${answer.valueId === value.id}">
+                <span class="pmv-option-label"><span class="pmv-scale-number">${escapeHtml(value.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(value.description)}" aria-hidden="true">!</i></span>
+              </button>`).join("")}
+          </div>
+        </fieldset>`;
+    }
+
+    function renderAllocation(question) {
+      const answer = state.answers[question.id];
+      const { totalWeight, ratios } = allocationSnapshot(question);
+      return `
+        <fieldset class="pmv-allocation-stack">
+          <legend>${escapeHtml(question.prompt)}</legend>
+          <div class="pmv-allocation-summary ${totalWeight > 0 ? "pmv-ok" : ""}">
+            <span>总权值 ${totalWeight}</span><span>${totalWeight > 0 ? "比例已自动换算" : "请至少设置一项"}</span>
+          </div>
+          ${question.items.map((item) => `
+            <div class="pmv-allocation-row">
+              <label class="pmv-allocation-label" for="${question.id}-${item.id}-range"><span class="pmv-allocation-name"><span>${escapeHtml(item.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(item.description)}" aria-hidden="true">!</i></span><output class="pmv-allocation-output" id="${question.id}-${item.id}-output">${answer.values[item.id]} · ${formatRatio(ratios[item.id])}</output></label>
+              <div class="pmv-allocation-control">
+                <input id="${question.id}-${item.id}-range" data-allocation-id="${escapeHtml(item.id)}" data-allocation-kind="range" type="range" min="${question.min}" max="${question.max}" step="${question.step}" value="${answer.values[item.id]}" aria-label="${escapeHtml(item.label)}权值。说明：${escapeHtml(item.description)}">
+                <input class="pmv-number-input" id="${question.id}-${item.id}-number" data-allocation-id="${escapeHtml(item.id)}" data-allocation-kind="number" type="number" inputmode="decimal" min="${question.min}" max="${question.max}" step="${question.step}" value="${answer.values[item.id]}" aria-label="${escapeHtml(item.label)}权值。说明：${escapeHtml(item.description)}">
+              </div>
+            </div>`).join("")}
+        </fieldset>`;
+    }
+
+    function renderQuestion(question) {
+      if (question.type === "single_choice") return renderChoice(question, false);
+      if (question.type === "multi_choice") return renderChoice(question, true);
+      if (question.type === "ranking") return renderRanking(question);
+      if (question.type === "matrix_choice") return renderMatrix(question);
+      if (question.type === "scale_choice") return renderScale(question);
+      if (question.type === "allocation") return renderAllocation(question);
+      return '<p class="text-destructive" role="alert">不支持的题型。</p>';
+    }
+
+    function answerSummary(question) {
+      const answer = state.answers[question.id];
+      if (question.type === "single_choice") {
+        return answer.optionId === "__other__" ? answer.otherText.trim() : optionById(question, answer.optionId).label;
+      }
+      if (question.type === "multi_choice") {
+        return answer.optionIds.map((id) => id === "__other__" ? answer.otherText.trim() : optionById(question, id).label).join("、");
+      }
+      if (question.type === "ranking") return answer.itemIds.map((id, index) => `${index + 1}. ${itemById(question, id).label}`).join("；");
+      if (question.type === "matrix_choice") {
+        return question.rows.map((row) => {
+          const column = question.columns.find((candidate) => candidate.id === answer.selections[row.id]);
+          return `${row.label}：${column.label}`;
+        }).join("；");
+      }
+      if (question.type === "scale_choice") return question.values.find((value) => value.id === answer.valueId)?.label ?? answer.valueId;
+      if (question.type === "allocation") {
+        const { totalWeight, ratios } = allocationSnapshot(question);
+        return question.items.map((item) => `${item.label}：权值 ${answer.values[item.id]}，比例 ${formatRatio(ratios[item.id])}`).join("；") + `；总权值 ${totalWeight}`;
+      }
+      return "";
+    }
+
+    function buildSubmission() {
+      gate.questions.filter((question) => question.type === "allocation").forEach(syncAllocationAnswer);
+      return {
+        kind: "planmode_pro_submission",
+        schemaVersion: gate.schemaVersion,
+        flowId: gate.flowId,
+        round: gate.round,
+        gateId: gate.gateId,
+        ...(gate.stage ? { stage: gate.stage } : {}),
+        status: "completed",
+        answers: gate.questions.map((question) => ({
+          questionId: question.id,
+          type: question.type,
+          value: state.answers[question.id]
+        }))
+      };
+    }
+
+    function renderSummary() {
+      root.innerHTML = `
+        <section class="pmv-summary-strip" aria-labelledby="pmv-summary-title" title="${escapeHtml(gate.questions.map((question) => `${question.prompt}：${answerSummary(question)}`).join("\n"))}">
+          <span class="pmv-complete-icon" aria-hidden="true">✓</span>
+          <div>
+            <p class="pmv-complete-title" id="pmv-summary-title">第 ${gate.round} 轮已提交</p>
+            <p class="pmv-complete-copy">ChatGPT 正在更新决策并判断是否进入下一轮 · ${gate.questions.length}/${gate.questions.length} 题答案已冻结</p>
+          </div>
+          <span class="pmv-complete-chevron" aria-hidden="true">›</span>
+        </section>`;
+    }
+
+    function render() {
+      if (state.submitted) {
+        renderSummary();
+        return;
+      }
+      const question = currentQuestion();
+      const currentComplete = !validate(question);
+      root.innerHTML = `
+        <section class="pmv-shell" aria-label="PlanMode Pro 六题型决策">
+          <header class="pmv-header">
+            <div class="pmv-heading">
+              <p class="pmv-eyebrow">PlanMode Pro · 第 ${gate.round} 轮${gate.stage ? " · " + escapeHtml(gate.stage) : ""}</p>
+              <h2 ${question.description ? `aria-label="${escapeHtml(question.prompt)} 说明：${escapeHtml(question.description)}"` : ""}><span>${escapeHtml(question.prompt)}</span>${question.description ? `<i class="pmv-info-indicator pmv-question-info" data-tooltip="${escapeHtml(question.description)}" aria-hidden="true">!</i>` : ""}</h2>
+            </div>
+            <div class="pmv-meta">
+              <span class="pmv-type-badge">${escapeHtml(questionTypeLabel(question.type))}</span>
+              <span class="pmv-step-label">${state.currentIndex + 1}/${gate.questions.length}</span>
+            </div>
+          </header>
+          <div class="pmv-question">${renderQuestion(question)}</div>
+          ${state.error ? `<p class="pmv-error" role="alert">${escapeHtml(state.error)}</p>` : ""}
+          <p class="pmv-live" aria-live="polite">${escapeHtml(state.liveMessage)}</p>
+          <nav class="pmv-pager" aria-label="题目导航">
+            <button class="pmv-circle-nav" type="button" data-action="back" ${state.currentIndex === 0 || state.submitting ? "disabled" : ""} aria-label="上一题">‹</button>
+            <div class="pmv-dots">
+              ${gate.questions.map((candidate, index) => `<button type="button" class="pmv-dot ${index === state.currentIndex ? "pmv-current" : ""} ${isAnswered(candidate) ? "pmv-done" : ""}" data-goto="${index}" aria-label="第 ${index + 1} 题${isAnswered(candidate) ? "，已填写" : "，未填写"}"></button>`).join("")}
+            </div>
+            <button class="pmv-circle-nav" type="button" data-action="next" ${state.currentIndex === gate.questions.length - 1 || !currentComplete || state.submitting ? "disabled" : ""} aria-label="下一题">›</button>
+            ${state.currentIndex < gate.questions.length - 1
+              ? `<button class="pmv-primary" type="button" data-action="proceed" ${!currentComplete || state.submitting ? "disabled" : ""}>继续 <span aria-hidden="true">↵</span></button>`
+              : `<button class="pmv-primary" type="button" data-action="submit" ${!currentComplete || state.submitting ? "disabled" : ""}>${state.submitting ? "正在提交…" : "我填好了"} <span aria-hidden="true">↵</span></button>`}
+          </nav>
+        </section>`;
+      bindQuestionEvents(question);
+    }
+
+    function setError(message) {
+      state.error = message;
+      const error = root.querySelector(".pmv-error");
+      if (error) {
+        error.textContent = message;
+      } else if (message) {
+        render();
+      }
+    }
+
+    function updateLive(message) {
+      state.liveMessage = message;
+      const live = root.querySelector(".pmv-live");
+      if (live) live.textContent = message;
+    }
+
+    function moveRank(question, id, direction) {
+      const ids = state.answers[question.id].itemIds;
+      const index = ids.indexOf(id);
+      const target = direction === "up" ? index - 1 : index + 1;
+      if (index < 0 || target < 0 || target >= ids.length) return;
+      [ids[index], ids[target]] = [ids[target], ids[index]];
+      markAnswered(question);
+      state.error = "";
+      state.liveMessage = `${itemById(question, id).label} 已移动到第 ${target + 1} 位。`;
+      render();
+      root.querySelector(`[data-rank-move="${direction}"][data-rank-id="${CSS.escape(id)}"]`)?.focus();
+    }
+
+    function reorderRankDom(question, draggedId, targetId) {
+      const ids = state.answers[question.id].itemIds;
+      const from = ids.indexOf(draggedId);
+      const to = ids.indexOf(targetId);
+      if (from < 0 || to < 0 || from === to) return;
+      const list = root.querySelector(`#${CSS.escape(question.id)}-list`);
+      if (!list) return;
+      list.querySelectorAll("[data-rank-id]").forEach((row) => row.getAnimations().forEach((animation) => animation.cancel()));
+      const before = new Map([...list.querySelectorAll("[data-rank-id]")].map((row) => [row.dataset.rankId, row.getBoundingClientRect().top]));
+      ids.splice(to, 0, ids.splice(from, 1)[0]);
+      ids.forEach((id, index) => {
+        const row = list.querySelector(`[data-rank-id="${CSS.escape(id)}"]`);
+        if (!row) return;
+        row.querySelector(".pmv-rank-number").textContent = `${index + 1}`;
+        const item = itemById(question, id);
+        row.setAttribute("aria-label", `第 ${index + 1} 位：${item.label}。说明：${item.description} 可拖动调整。`);
+        list.append(row);
+      });
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        list.querySelectorAll("[data-rank-id]").forEach((row) => {
+          if (row.dataset.rankId === draggedId) return;
+          const delta = (before.get(row.dataset.rankId) ?? row.getBoundingClientRect().top) - row.getBoundingClientRect().top;
+          if (Math.abs(delta) < 1) return;
+          row.animate([{ transform: `translateY(${delta}px)` }, { transform: "translateY(0)" }], {
+            duration: 160,
+            easing: "cubic-bezier(.2,.8,.2,1)"
+          });
+        });
+      }
+      updateLive(`${itemById(question, draggedId).label} 已移动到第 ${to + 1} 位。`);
+    }
+
+    function maybeReorderRank(question, pointerY) {
+      if (!state.drag?.started) return;
+      const ids = state.answers[question.id].itemIds;
+      const index = ids.indexOf(state.drag.id);
+      const list = root.querySelector(`#${CSS.escape(question.id)}-list`);
+      if (!list || index < 0) return;
+      const listTop = list.getBoundingClientRect().top;
+      const listOffsetTop = list.offsetTop;
+      const edgeGuard = 2;
+      const nextId = ids[index + 1];
+      if (nextId) {
+        const nextRow = list.querySelector(`[data-rank-id="${CSS.escape(nextId)}"]`);
+        const nextTop = nextRow ? listTop + (nextRow.offsetTop - listOffsetTop) : Infinity;
+        if (pointerY > nextTop + edgeGuard) {
+          reorderRankDom(question, state.drag.id, nextId);
+          return;
+        }
+      }
+      const previousId = ids[index - 1];
+      if (previousId) {
+        const previousRow = list.querySelector(`[data-rank-id="${CSS.escape(previousId)}"]`);
+        const previousBottom = previousRow ? listTop + (previousRow.offsetTop - listOffsetTop) + previousRow.offsetHeight : -Infinity;
+        if (pointerY < previousBottom - edgeGuard) reorderRankDom(question, state.drag.id, previousId);
+      }
+    }
+
+    function beginRankDragVisual(handle, event) {
+      const shell = root.querySelector(".pmv-shell");
+      if (!shell || !state.drag) return;
+      const rowRect = handle.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      const ghost = handle.cloneNode(true);
+      ghost.classList.add("pmv-drag-ghost", "pmv-dragging");
+      ghost.classList.remove("pmv-drag-placeholder");
+      ghost.removeAttribute("data-rank-id");
+      ghost.removeAttribute("data-rank-drag");
+      ghost.removeAttribute("role");
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.querySelectorAll("button").forEach((button) => button.setAttribute("disabled", ""));
+      Object.assign(ghost.style, {
+        left: `${rowRect.left - shellRect.left}px`,
+        top: `${rowRect.top - shellRect.top}px`,
+        width: `${rowRect.width}px`,
+        height: `${rowRect.height}px`,
+        transform: `translate3d(${event.clientX - state.drag.startX}px, ${event.clientY - state.drag.startY}px, 0)`
+      });
+      handle.classList.add("pmv-drag-placeholder");
+      shell.append(ghost);
+      state.drag.started = true;
+      state.drag.ghost = ghost;
+      state.drag.origin = handle;
+    }
+
+    function finishRankDrag(question, event) {
+      if (!state.drag || state.drag.pointerId !== event.pointerId) return;
+      const { id, ghost, origin, started } = state.drag;
+      ghost?.remove();
+      origin?.classList.remove("pmv-drag-placeholder");
+      state.drag = null;
+      if (!started) return;
+      markAnswered(question);
+      state.error = "";
+      state.liveMessage = `${itemById(question, id).label} 的排序已更新。`;
+      render();
+    }
+
+    function bindRankingDrag(question) {
+      root.querySelectorAll("[data-rank-drag]").forEach((handle) => {
+        handle.addEventListener("pointerdown", (event) => {
+          if (state.submitting) return;
+          if (event.target.closest("button")) return;
+          if (event.button !== 0) return;
+          const id = handle.dataset.rankDrag;
+          state.drag = { pointerId: event.pointerId, id, startX: event.clientX, startY: event.clientY, started: false, ghost: null, origin: handle };
+          handle.setPointerCapture(event.pointerId);
+        });
+        handle.addEventListener("pointermove", (event) => {
+          if (!state.drag || state.drag.pointerId !== event.pointerId) return;
+          const deltaX = event.clientX - state.drag.startX;
+          const deltaY = event.clientY - state.drag.startY;
+          if (!state.drag.started && Math.hypot(deltaX, deltaY) < 3) return;
+          event.preventDefault();
+          if (!state.drag.started) {
+            beginRankDragVisual(handle, event);
+            updateLive(`正在移动 ${itemById(question, state.drag.id).label}。`);
+          }
+          if (state.drag?.ghost) state.drag.ghost.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
+          maybeReorderRank(question, event.clientY);
+        });
+        handle.addEventListener("pointerup", (event) => finishRankDrag(question, event));
+        handle.addEventListener("pointercancel", (event) => finishRankDrag(question, event));
+      });
+    }
+
+    function bindQuestionEvents(question) {
+      root.querySelector('[data-action="back"]')?.addEventListener("click", () => {
+        state.currentIndex = Math.max(0, state.currentIndex - 1);
+        state.error = "";
+        state.liveMessage = "";
+        render();
+      });
+      const proceed = () => {
+        const error = validate(question);
+        if (error) {
+          setError(error);
+          root.querySelector("[data-choice-id], [data-rank-move], [data-matrix-row], [data-scale-id], input, textarea")?.focus();
+          return;
+        }
+        markAnswered(question);
+        state.currentIndex += 1;
+        state.error = "";
+        state.liveMessage = "";
+        render();
+      };
+      root.querySelector('[data-action="next"]')?.addEventListener("click", proceed);
+      root.querySelector('[data-action="proceed"]')?.addEventListener("click", proceed);
+      root.querySelector('[data-action="submit"]')?.addEventListener("click", submit);
+      root.querySelectorAll("[data-goto]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.currentIndex = Number(button.dataset.goto);
+          state.error = "";
+          state.liveMessage = "";
+          render();
+        });
+      });
+
+      if (question.type === "single_choice") {
+        root.querySelectorAll("[data-choice-id]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const optionId = button.dataset.choiceId;
+            state.answers[question.id] = { type: question.type, optionId, otherText: "" };
+            markAnswered(question);
+            state.error = "";
+            if (optionId !== "__other__" && state.currentIndex < gate.questions.length - 1) {
+              state.currentIndex += 1;
+            }
+            render();
+          });
+        });
+        root.querySelector(`#${CSS.escape(question.id)}-other`)?.addEventListener("input", (event) => {
+          state.answers[question.id].otherText = event.target.value;
+          markAnswered(question);
+          setError("");
+        });
+      }
+
+      if (question.type === "multi_choice") {
+        if (!state.answers[question.id]) state.answers[question.id] = { type: question.type, optionIds: [], otherText: "" };
+        root.querySelectorAll("[data-choice-id]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const ids = new Set(state.answers[question.id].optionIds);
+            const optionId = button.dataset.choiceId;
+            ids.has(optionId) ? ids.delete(optionId) : ids.add(optionId);
+            state.answers[question.id].optionIds = [...ids];
+            if (optionId === "__other__" && !ids.has(optionId)) state.answers[question.id].otherText = "";
+            markAnswered(question);
+            state.error = "";
+            render();
+          });
+        });
+        root.querySelector(`#${CSS.escape(question.id)}-other`)?.addEventListener("input", (event) => {
+          state.answers[question.id].otherText = event.target.value;
+          markAnswered(question);
+          setError("");
+        });
+      }
+
+      if (question.type === "ranking") {
+        root.querySelectorAll("[data-rank-move]").forEach((button) => {
+          button.addEventListener("click", () => moveRank(question, button.dataset.rankId, button.dataset.rankMove));
+        });
+        bindRankingDrag(question);
+      }
+
+      if (question.type === "matrix_choice") {
+        if (!state.answers[question.id]) state.answers[question.id] = { type: question.type, selections: {} };
+        root.querySelectorAll("[data-matrix-row]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.answers[question.id].selections[button.dataset.matrixRow] = button.dataset.matrixColumn;
+            markAnswered(question);
+            state.error = "";
+            render();
+          });
+        });
+      }
+
+      if (question.type === "scale_choice") {
+        root.querySelectorAll("[data-scale-id]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.answers[question.id].valueId = button.dataset.scaleId;
+            markAnswered(question);
+            state.error = "";
+            render();
+          });
+          button.addEventListener("keydown", (event) => {
+            if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+            event.preventDefault();
+            const direction = ["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 : 1;
+            const current = question.values.findIndex((value) => value.id === state.answers[question.id].valueId);
+            const nextIndex = Math.min(question.values.length - 1, Math.max(0, current + direction));
+            const nextId = question.values[nextIndex].id;
+            state.answers[question.id].valueId = nextId;
+            markAnswered(question);
+            state.error = "";
+            render();
+            root.querySelector(`[data-scale-id="${CSS.escape(nextId)}"]`)?.focus();
+          });
+        });
+      }
+
+      if (question.type === "allocation") {
+        root.querySelectorAll("[data-allocation-id]").forEach((input) => {
+          input.addEventListener("input", () => {
+            const itemId = input.dataset.allocationId;
+            const value = Math.min(question.max, Math.max(question.min, Number(input.value) || 0));
+            state.answers[question.id].values[itemId] = value;
+            markAnswered(question);
+            root.querySelectorAll(`[data-allocation-id="${CSS.escape(itemId)}"]`).forEach((peer) => {
+              if (peer !== input) peer.value = value;
+            });
+            const { totalWeight, ratios } = syncAllocationAnswer(question);
+            question.items.forEach((item) => {
+              const output = root.querySelector(`#${CSS.escape(question.id)}-${CSS.escape(item.id)}-output`);
+              if (output) output.textContent = `${state.answers[question.id].values[item.id]} · ${formatRatio(ratios[item.id])}`;
+            });
+            const summary = root.querySelector(".pmv-allocation-summary");
+            if (summary) {
+              summary.classList.toggle("pmv-ok", totalWeight > 0);
+              summary.innerHTML = `<span>总权值 ${totalWeight}</span><span>${totalWeight > 0 ? "比例已自动换算" : "请至少设置一项"}</span>`;
+            }
+            root.querySelector('[data-action="submit"]')?.toggleAttribute("disabled", totalWeight <= 0);
+            root.querySelector(".pmv-dot.pmv-current")?.classList.toggle("pmv-done", totalWeight > 0 && state.answered.has(question.id));
+            state.error = "";
+            root.querySelector(".pmv-error")?.remove();
+          });
+        });
+      }
+    }
+
+    async function submit() {
+      if (state.submitting || state.submitted) return;
+      const invalidIndex = gate.questions.findIndex((question) => validate(question));
+      if (invalidIndex >= 0) {
+        state.currentIndex = invalidIndex;
+        state.error = validate(gate.questions[invalidIndex]);
+        state.liveMessage = "";
+        render();
+        root.querySelector("input, textarea, button")?.focus();
+        return;
+      }
+      if (!allValid()) return;
+      if (!window.openai?.sendFollowUpMessage) {
+        setError("当前宿主不支持将结果发送回 Plan Mode。请在支持内嵌交互的 ChatGPT Web 中重试。");
+        return;
+      }
+
+      state.submitting = true;
+      state.error = "";
+      render();
+      const submission = buildSubmission();
+      const prompt = `我填好了。请继续当前 Plan Mode 的同一 PlanMode Pro 决策流程。先吸收本轮答案并更新已确认事项、待确认事项、冲突、假设与风险；如果仍有会实质改变范围、架构、实施、风险或验收的未决项，请使用同一个 flowId、round + 1 和新的 gateId 自动生成下一轮内嵌题卡，不要重复已解决问题；否则停止提问并输出融合所有轮次决策的完整计划。结构化结果：${JSON.stringify(submission)}`;
+      try {
+        await window.openai.sendFollowUpMessage({
+          title: "提交 PlanMode Pro 决策",
+          prompt
+        });
+        state.submission = submission;
+        state.submitted = true;
+        state.submitting = false;
+        render();
+      } catch (error) {
+        state.submitting = false;
+        state.error = `提交失败：${error instanceof Error ? error.message : String(error)}。请重试。`;
+        render();
+      }
+    }
+
+    requestAnimationFrame(render);
+  })();
+</script>

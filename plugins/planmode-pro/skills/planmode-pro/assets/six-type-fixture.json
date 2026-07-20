@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.2.0",
+  "flowId": "planmode-pro-acceptance",
+  "round": 1,
+  "gateId": "planmode-pro-six-type-demo",
+  "stage": "六题型能力验证",
+  "brief": "依次完成六种决策题型，验证 Plan Mode 中的内嵌交互与结构化回传。",
+  "questions": [
+    {
+      "id": "delivery-focus",
+      "type": "single_choice",
+      "prompt": "首版最应优先保证哪项体验？",
+      "description": "请选择一个主要方向。",
+      "allowOther": true,
+      "otherDescription": "填写未列出的首版核心体验方向。",
+      "options": [
+        { "id": "native", "label": "ChatGPT 原生感", "description": "界面、节奏和反馈尽量融入对话。", "recommended": true },
+        { "id": "density", "label": "信息密度", "description": "尽量在一张卡中呈现更多内容。" },
+        { "id": "speed", "label": "实现速度", "description": "优先缩短首轮开发和验证时间。" }
+      ]
+    },
+    {
+      "id": "quality-bar",
+      "type": "multi_choice",
+      "prompt": "哪些质量标准必须进入首版验收？",
+      "description": "至少选择两项，最多选择四项。",
+      "minSelections": 2,
+      "maxSelections": 4,
+      "allowOther": true,
+      "otherDescription": "补充一项未列出的首版质量标准。",
+      "options": [
+        { "id": "keyboard", "label": "完整键盘操作", "description": "所有核心流程无需鼠标即可完成。", "recommended": true },
+        { "id": "mobile", "label": "320px 窄屏可用", "description": "最窄目标宽度下不裁切、不重叠。" },
+        { "id": "themes", "label": "亮暗主题一致", "description": "跟随 ChatGPT 主题变量并保持可读对比度。" },
+        { "id": "screen-reader", "label": "屏幕阅读器标签", "description": "控件名称、状态和说明可被辅助技术读取。" },
+        { "id": "motion", "label": "减少动态效果支持", "description": "尊重系统减少动画偏好并保留功能。" }
+      ]
+    },
+    {
+      "id": "priority-order",
+      "type": "ranking",
+      "prompt": "请按实现优先级排序。",
+      "description": "拖动整行，或使用上下移动按钮。",
+      "items": [
+        { "id": "interaction", "label": "题型交互正确性", "description": "保证六种题型的输入、状态与校验逻辑准确。" },
+        { "id": "submission", "label": "结构化答案回传", "description": "提交完整、稳定且可由 Plan Mode 继续处理的数据。" },
+        { "id": "responsive", "label": "响应式与触控", "description": "兼顾 320–736px 布局、触控目标和拖动体验。" },
+        { "id": "packaging", "label": "技能插件封装", "description": "将已验证实现固化为可复用的独立技能插件。" }
+      ]
+    },
+    {
+      "id": "platform-matrix",
+      "type": "matrix_choice",
+      "prompt": "为各平台选择首版支持级别。",
+      "description": "每一行都需要选择一项。",
+      "rows": [
+        { "id": "web", "label": "ChatGPT Web", "description": "首版主验收平台，可直接验证消息内嵌效果。" },
+        { "id": "desktop", "label": "ChatGPT 桌面端", "description": "桌面客户端内保持响应式兼容。" },
+        { "id": "mobile", "label": "ChatGPT 移动端", "description": "手机端保持可读与可操作，不作为首版阻塞项。" }
+      ],
+      "columns": [
+        { "id": "verify", "label": "真实验收", "description": "必须在目标平台完成端到端实测。" },
+        { "id": "compatible", "label": "响应式兼容", "description": "代码和布局需兼容，但首版可不做完整实测。" },
+        { "id": "later", "label": "后续处理", "description": "明确留到后续版本再实现或验证。" }
+      ]
+    },
+    {
+      "id": "confidence",
+      "type": "scale_choice",
+      "prompt": "你对这条零托管成本路线的信心有多高？",
+      "description": "选择最符合当前判断的一档。",
+      "values": [
+        { "id": "1", "label": "1", "description": "证据不足，需要重新评估路线。" },
+        { "id": "2", "label": "2", "description": "仍有较大疑虑，需要补充关键验证。" },
+        { "id": "3", "label": "3", "description": "方向基本可行，但需要继续实测。" },
+        { "id": "4", "label": "4", "description": "大部分证据充分，可以进入固化阶段。" },
+        { "id": "5", "label": "5", "description": "证据充分，可以直接采用这条路线。" }
+      ],
+      "defaultValueId": "3"
+    },
+    {
+      "id": "effort-allocation",
+      "type": "allocation",
+      "prompt": "请为各方向设置相对权值。",
+      "description": "比例按每项权值除以总权值自动换算，无需凑成 100。",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "items": [
+        { "id": "ux", "label": "交互与原生感", "description": "题卡外观、操作节奏和反馈与 ChatGPT 保持一致。", "defaultValue": 4 },
+        { "id": "correctness", "label": "题型与校验", "description": "六类答案结构、必填规则和边界判断保持正确。", "defaultValue": 3 },
+        { "id": "accessibility", "label": "响应式与无障碍", "description": "覆盖窄屏、键盘、触控、主题和辅助技术。", "defaultValue": 2 },
+        { "id": "skill", "label": "技能封装与复用", "description": "维护 schema、渲染模板和插件安装链路。", "defaultValue": 1 }
+      ]
+    }
+  ]
+}

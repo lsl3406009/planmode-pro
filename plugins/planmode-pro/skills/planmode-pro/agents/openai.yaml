@@ -1,0 +1,6 @@
+interface:
+  display_name: "PlanMode Pro"
+  short_description: "在 Plan Mode 中呈现六题型内嵌决策题卡"
+  default_prompt: "使用 $planmode-pro 梳理当前 Plan Mode 的高影响决策点。"
+policy:
+  allow_implicit_invocation: true
