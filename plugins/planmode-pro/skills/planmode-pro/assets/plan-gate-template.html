@@ -1297,7 +1297,7 @@
       }
       if (!allValid()) return;
       if (!window.openai?.sendFollowUpMessage) {
-        setError("当前宿主不支持将结果发送回 Plan Mode。请在支持内嵌交互的 ChatGPT Web 中重试。");
+        setError("当前宿主不支持将结果发送回对话。请在支持内嵌交互的 ChatGPT 或 Codex 宿主中重试。");
         return;
       }
 
@@ -1305,7 +1305,7 @@
       state.error = "";
       render();
       const submission = buildSubmission();
-      const prompt = `我填好了。请继续当前 Plan Mode 的同一 PlanMode Pro 决策流程。先吸收本轮答案并更新已确认事项、待确认事项、冲突、假设与风险；如果仍有会实质改变范围、架构、实施、风险或验收的未决项，请使用同一个 flowId、round + 1 和新的 gateId 自动生成下一轮内嵌题卡，不要重复已解决问题；否则停止提问并输出融合所有轮次决策的完整计划。结构化结果：${JSON.stringify(submission)}`;
+      const prompt = `我填好了。请继续当前任务中的同一 PlanMode Pro 决策流程。先吸收本轮答案并更新已确认事项、待确认事项、冲突、假设与风险；如果仍有会实质改变范围、架构、实施、工作流、风险、优先级或验收的未决项，请使用同一个 flowId、round + 1 和新的 gateId 自动生成下一轮内嵌题卡，不要重复已解决问题；否则停止提问，并依据所有轮次的决策继续完成我当前的请求。结构化结果：${JSON.stringify(submission)}`;
       try {
         await window.openai.sendFollowUpMessage({
           title: "提交 PlanMode Pro 决策",

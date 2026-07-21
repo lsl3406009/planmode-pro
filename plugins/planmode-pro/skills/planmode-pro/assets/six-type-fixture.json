@@ -4,7 +4,7 @@
   "round": 1,
   "gateId": "planmode-pro-six-type-demo",
   "stage": "六题型能力验证",
-  "brief": "依次完成六种决策题型，验证 Plan Mode 中的内嵌交互与结构化回传。",
+  "brief": "依次完成六种决策题型，验证对话中的内嵌交互与结构化回传。",
   "questions": [
     {
       "id": "delivery-focus",
@@ -43,7 +43,7 @@
       "description": "拖动整行，或使用上下移动按钮。",
       "items": [
         { "id": "interaction", "label": "题型交互正确性", "description": "保证六种题型的输入、状态与校验逻辑准确。" },
-        { "id": "submission", "label": "结构化答案回传", "description": "提交完整、稳定且可由 Plan Mode 继续处理的数据。" },
+        { "id": "submission", "label": "结构化答案回传", "description": "提交完整、稳定且可由当前对话继续处理的数据。" },
         { "id": "responsive", "label": "响应式与触控", "description": "兼顾 320–736px 布局、触控目标和拖动体验。" },
         { "id": "packaging", "label": "技能插件封装", "description": "将已验证实现固化为可复用的独立技能插件。" }
       ]

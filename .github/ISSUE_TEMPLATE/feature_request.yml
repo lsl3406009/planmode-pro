@@ -20,7 +20,7 @@ body:
     attributes:
       label: 边界确认
       options:
-        - label: 方案保持 Plan Mode 专用
+        - label: 方案在任意协作模式可用，并保持自动触发边界克制
           required: true
         - label: 方案不需要外部服务、网络请求或持久化
           required: true

@@ -54,6 +54,7 @@ class RepositoryTests(unittest.TestCase):
 
         manifest = json.loads((PLUGIN / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "planmode-pro")
+        self.assertEqual(manifest["version"], "0.2.0")
         self.assertEqual(manifest["interface"]["displayName"], "PlanMode Pro")
         self.assertNotIn("+codex.", manifest["version"])
         self.assertNotIn("mcpServers", manifest)
@@ -100,13 +101,18 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn('kind: "planmode_pro_submission"', template)
         self.assertNotIn("planmode_pro_visual_submission", template)
         self.assertIn("window.openai.sendFollowUpMessage", template)
+        self.assertIn("请继续当前任务中的同一 PlanMode Pro 决策流程", template)
+        self.assertNotIn("请继续当前 Plan Mode", template)
         for token in ("fetch(", "XMLHttpRequest", "new WebSocket", "localStorage", "sessionStorage", "ui/update-model-context"):
             self.assertNotIn(token, template)
 
-    def test_plan_mode_gate_is_explicit(self) -> None:
+    def test_mode_independent_trigger_is_explicit(self) -> None:
         instructions = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("current collaboration mode is explicitly Plan", instructions)
-        self.assertIn("PlanMode Pro 仅可在 Plan Mode 中使用。请切换到 Plan Mode 后重试。", instructions)
+        self.assertIn("regardless of the current collaboration mode", instructions)
+        self.assertIn("Invoke automatically only when unresolved choices can materially change", instructions)
+        self.assertIn("Do not auto-trigger for fact lookup", instructions)
+        self.assertNotIn("current collaboration mode is explicitly Plan", instructions)
+        self.assertNotIn("PlanMode Pro 仅可在 Plan Mode 中使用", instructions)
         self.assertIn("planmode_pro_visual_submission", instructions)
 
 

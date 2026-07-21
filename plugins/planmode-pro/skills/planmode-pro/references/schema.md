@@ -7,7 +7,7 @@ The renderer accepts one UTF-8 JSON object. All user-visible data is embedded in
 ```json
 {
   "schemaVersion": "1.2.0",
-  "flowId": "stable-plan-flow-id",
+  "flowId": "stable-decision-flow-id",
   "round": 1,
   "gateId": "unique-round-gate-id",
   "stage": "optional concise round label",
@@ -17,7 +17,7 @@ The renderer accepts one UTF-8 JSON object. All user-visible data is embedded in
 ```
 
 - `schemaVersion`, `flowId`, `round`, `gateId`, and `questions` are required.
-- `flowId` stays unchanged across all rounds in one Plan task. `round` is a positive integer, starts at 1, and increments by exactly one. `gateId` is unique per round.
+- `flowId` stays unchanged across all rounds in one task. `round` is a positive integer, starts at 1, and increments by exactly one. `gateId` is unique per round.
 - `stage` is an optional concise user-visible label such as `目标与边界` or `技术取舍`.
 - `questions` contains 1-6 unique question IDs.
 - Every question requires `id`, `type`, and `prompt`; `description` is optional.
@@ -58,7 +58,7 @@ The effective ratio of each item is calculated as `itemValue / totalWeight`, whe
 {
   "kind": "planmode_pro_submission",
   "schemaVersion": "1.2.0",
-  "flowId": "stable-plan-flow-id",
+  "flowId": "stable-decision-flow-id",
   "round": 2,
   "gateId": "unique-round-gate-id",
   "stage": "技术取舍",
@@ -78,4 +78,4 @@ The effective ratio of each item is calculated as `itemValue / totalWeight`, whe
 }
 ```
 
-The follow-up prompt tells ChatGPT to continue the same Plan Mode decision flow, update the decision ledger, and either render the next justified round with the same `flowId` and `round + 1`, or stop questioning and produce the complete plan. It then includes the complete JSON object. The card sends only once, freezes after success, and does not persist a copy. Consumers also accept the legacy `planmode_pro_visual_submission` kind from cards that already exist in older conversation history, but renderers never generate it.
+The follow-up prompt tells the host to continue the same decision flow in the current task, update the decision ledger, and either render the next justified round with the same `flowId` and `round + 1`, or stop questioning and continue the user's request with the accumulated decisions. It then includes the complete JSON object. The card sends only once, freezes after success, and does not persist a copy. Consumers also accept the legacy `planmode_pro_visual_submission` kind from cards that already exist in older conversation history, but renderers never generate it.

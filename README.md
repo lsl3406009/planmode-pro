@@ -1,16 +1,17 @@
 # PlanMode Pro
 
-> 在 Plan Mode 对话中呈现紧凑、可校验、可连续追问的内嵌决策题卡。
+> 在对话中呈现紧凑、可校验、可连续追问的内嵌决策题卡。
 
 ![PlanMode Pro 六题型示例](docs/assets/planmode-pro-demo.png)
 
-PlanMode Pro 是一个纯技能 Codex 插件。它把高影响规划决策组织成消息内题卡，通过 `window.openai.sendFollowUpMessage` 将结构化答案送回同一会话，并按剩余不确定性继续下一轮或完成计划。
+PlanMode Pro 是一个纯技能 Codex 插件。它把高影响或相互依赖的决策组织成消息内题卡，通过 `window.openai.sendFollowUpMessage` 将结构化答案送回同一会话，并按剩余不确定性继续下一轮或恢复当前任务。
 
-它模拟原生 Plan Mode 的同一会话多轮提问体验，但底层仍是“内嵌题卡 + follow-up 消息”，不是平台原生 `request_user_input`。
+它在包括 Plan Mode 在内的各种协作模式中提供同一会话多轮提问体验，但底层仍是“内嵌题卡 + follow-up 消息”，不是平台原生 `request_user_input`。
 
 ## 特性
 
-- 仅在当前协作模式明确为 Plan 时生成题卡；其他模式只提示切换。
+- 支持所有协作模式：显式点名时触发，也可在高影响或相互依赖的决策出现时自动触发。
+- 自动触发保持克制；事实查询、简单是非题和普通单项澄清仍使用自然对话。
 - 支持单选、多选、排序、矩阵、量表和相对权值分配六种题型。
 - 一次显示一题，适配 320–736px、亮暗主题、键盘、触控和减少动画偏好。
 - 使用稳定 `flowId`、递增 `round` 和唯一 `gateId` 组织自适应多轮决策。
@@ -21,14 +22,14 @@ PlanMode Pro 是一个纯技能 Codex 插件。它把高影响规划决策组织
 
 ## 安装
 
-需要支持插件、Plan Mode 和内嵌可视化的 Codex/ChatGPT 宿主。推荐将本仓库直接添加为 Git marketplace：
+需要支持插件和内嵌可视化的 Codex/ChatGPT 宿主。推荐将本仓库直接添加为 Git marketplace：
 
 ```powershell
 codex plugin marketplace add lsl3406009/planmode-pro
 codex plugin add planmode-pro@planmode-pro
 ```
 
-安装后新建任务并切换到 Plan Mode，使宿主加载最新技能。
+安装后新建任务，使宿主加载最新技能；无需切换到特定协作模式。
 
 本地开发安装：
 
@@ -48,15 +49,17 @@ codex plugin marketplace remove planmode-pro
 
 ## 使用
 
-在 Plan Mode 中显式调用：
+在任意协作模式中显式调用：
 
 ```text
 使用 PlanMode Pro 帮我梳理这个功能的高影响决策。
 ```
 
-技能也允许在规划过程中遇到会实质改变范围、架构、风险或验收的决策时自动触发。默认每轮询问 1–3 个最高影响问题；只有问题紧密耦合或用户明确要求时才扩展到 6 个。
+技能也允许在任务中遇到会实质改变范围、架构、实施、工作流、风险、优先级或验收的决策时自动触发。多个相互依赖的选择适合用题卡集中处理。事实查询、简单是非题、普通单项澄清，或可以安全假设并直接推进的事项，不会自动触发。
 
-提交后，旧卡会冻结，答案作为结构化 follow-up 进入对话。模型随后使用相同 `flowId` 和 `round + 1` 继续必要的下一轮，或在决策充分时输出完整计划。
+默认每轮询问 1–3 个最高影响问题；只有问题紧密耦合或用户明确要求时才扩展到 6 个。Plan Mode 是常见用法之一，但不是使用前提。
+
+提交后，旧卡会冻结，答案作为结构化 follow-up 进入对话。模型随后使用相同 `flowId` 和 `round + 1` 继续必要的下一轮，或在决策充分时依据全部轮次结果继续完成当前请求。
 
 ## 六种题型
 
