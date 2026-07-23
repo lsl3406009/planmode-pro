@@ -1,4 +1,4 @@
-# PlanMode Pro schema 1.2
+# PlanMode Pro schema 1.3
 
 The renderer accepts one UTF-8 JSON object. All user-visible data is embedded into the output fragment.
 
@@ -6,7 +6,7 @@ The renderer accepts one UTF-8 JSON object. All user-visible data is embedded in
 
 ```json
 {
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "flowId": "stable-decision-flow-id",
   "round": 1,
   "gateId": "unique-round-gate-id",
@@ -28,11 +28,11 @@ The renderer accepts one UTF-8 JSON object. All user-visible data is embedded in
 
 ### `single_choice`
 
-Requires `options` with 1-6 `{ "id", "label", "description", "recommended?" }` entries. `allowOther` defaults to false. When `allowOther` is true, non-empty `otherDescription` is required. At most one option should be recommended.
+Requires `options` with 1-6 `{ "id", "label", "description", "recommended?" }` entries, `allowOther: true`, and a non-empty `otherDescription`. Every single-choice question therefore renders one additional “其他” option after its declared options. At most one declared option should be recommended.
 
 ### `multi_choice`
 
-Uses the same options, `allowOther`, and `otherDescription` rules. `minSelections` defaults to 1; `maxSelections` defaults to the option count plus Other when enabled. The bounds must be attainable.
+Uses the same option-entry rules. `allowOther` defaults to false; when it is true, non-empty `otherDescription` is required. `minSelections` defaults to 1; `maxSelections` defaults to the option count plus Other when enabled. The bounds must be attainable.
 
 ### `ranking`
 
@@ -57,7 +57,7 @@ The effective ratio of each item is calculated as `itemValue / totalWeight`, whe
 ```json
 {
   "kind": "planmode_pro_submission",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "flowId": "stable-decision-flow-id",
   "round": 2,
   "gateId": "unique-round-gate-id",

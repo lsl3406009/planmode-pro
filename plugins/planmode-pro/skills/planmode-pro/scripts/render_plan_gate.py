@@ -20,7 +20,7 @@ SUPPORTED_TYPES = {
     "allocation",
 }
 SAFE_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-SCHEMA_VERSION = "1.2.0"
+SCHEMA_VERSION = "1.3.0"
 
 
 def fail(message: str) -> None:
@@ -77,6 +77,8 @@ def validate_question(question: Any, index: int) -> str:
 
     if question_type in {"single_choice", "multi_choice"}:
         options = validate_named_items(question.get("options"), 1, 6, f"{path}.options")
+        if question_type == "single_choice" and question.get("allowOther") is not True:
+            fail(f"{path}.allowOther must be true for single_choice")
         if question.get("allowOther") is True:
             require_text(question.get("otherDescription"), f"{path}.otherDescription")
         if sum(1 for option in options if option.get("recommended") is True) > 1:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import copy
 import json
 import subprocess
 import sys
@@ -54,7 +55,7 @@ class RepositoryTests(unittest.TestCase):
 
         manifest = json.loads((PLUGIN / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "planmode-pro")
-        self.assertEqual(manifest["version"], "0.2.0")
+        self.assertEqual(manifest["version"], "0.3.0")
         self.assertEqual(manifest["interface"]["displayName"], "PlanMode Pro")
         self.assertNotIn("+codex.", manifest["version"])
         self.assertNotIn("mcpServers", manifest)
@@ -95,12 +96,21 @@ class RepositoryTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             self.assertIn('kind: "planmode_pro_submission"', output.read_text(encoding="utf-8"))
 
+    def test_single_choice_requires_other(self) -> None:
+        renderer = load_renderer()
+        fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        invalid = copy.deepcopy(fixture)
+        invalid["questions"][0].pop("allowOther")
+        with self.assertRaisesRegex(ValueError, r"allowOther must be true for single_choice"):
+            renderer.validate_gate(invalid)
+
     def test_template_security_and_protocol_boundary(self) -> None:
         template = TEMPLATE.read_text(encoding="utf-8")
         self.assertEqual(template.count("__PLANMODE_GATE_DATA__"), 1)
         self.assertIn('kind: "planmode_pro_submission"', template)
         self.assertNotIn("planmode_pro_visual_submission", template)
         self.assertIn("window.openai.sendFollowUpMessage", template)
+        self.assertEqual(template.count("refreshCompletionControls(question);"), 2)
         self.assertIn("请继续当前任务中的同一 PlanMode Pro 决策流程", template)
         self.assertNotIn("请继续当前 Plan Mode", template)
         for token in ("fetch(", "XMLHttpRequest", "new WebSocket", "localStorage", "sessionStorage", "ui/update-model-context"):

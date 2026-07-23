@@ -984,11 +984,27 @@
       bindQuestionEvents(question);
     }
 
+    function refreshCompletionControls(question) {
+      const complete = !validate(question);
+      const busy = state.submitting;
+      const next = root.querySelector('[data-action="next"]');
+      if (next) next.disabled = state.currentIndex === gate.questions.length - 1 || !complete || busy;
+      const primary = root.querySelector('[data-action="proceed"], [data-action="submit"]');
+      if (primary) primary.disabled = !complete || busy;
+      const dot = root.querySelector(`[data-goto="${state.currentIndex}"]`);
+      if (dot) {
+        const answered = isAnswered(question);
+        dot.classList.toggle("pmv-done", answered);
+        dot.setAttribute("aria-label", `第 ${state.currentIndex + 1} 题${answered ? "，已填写" : "，未填写"}`);
+      }
+    }
+
     function setError(message) {
       state.error = message;
       const error = root.querySelector(".pmv-error");
       if (error) {
-        error.textContent = message;
+        if (message) error.textContent = message;
+        else error.remove();
       } else if (message) {
         render();
       }
@@ -1188,6 +1204,7 @@
           state.answers[question.id].otherText = event.target.value;
           markAnswered(question);
           setError("");
+          refreshCompletionControls(question);
         });
       }
 
@@ -1209,6 +1226,7 @@
           state.answers[question.id].otherText = event.target.value;
           markAnswered(question);
           setError("");
+          refreshCompletionControls(question);
         });
       }
 

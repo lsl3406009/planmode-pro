@@ -1,6 +1,6 @@
 {
   "name": "planmode-pro",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Render compact, adaptive decision gates inline in supported ChatGPT and Codex conversations without a backend.",
   "author": {
     "name": "PlanMode Pro contributors"
