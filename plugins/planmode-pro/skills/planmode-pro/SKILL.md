@@ -1,28 +1,35 @@
 ---
 name: planmode-pro
-description: Run compact, adaptive multi-round PlanMode Pro decision gates directly inside supported ChatGPT and Codex conversations. Use when the user explicitly names PlanMode Pro, or automatically when a task reaches high-impact or interdependent decisions that benefit from structured follow-up. Supports single choice, multiple choice, ranking, matrix, scale, and relative-weight allocation. Works in any collaboration mode; do not use for ordinary low-impact clarifications.
+description: Render compact, caller-authored PlanMode Pro decision cards inside supported ChatGPT and Codex conversations. Invoke only when the user or current task explicitly requests PlanMode Pro for an already-framed decision gate. Supports single choice, multiple choice, ranking, matrix, scale, and relative-weight allocation. Never auto-trigger, invent decision strategy, recommend an answer, or continue into another card on its own.
 ---
 
 # PlanMode Pro
 
-Render a local, self-contained inline decision card for the current task.
+Render a local, self-contained inline decision card. PlanMode Pro is a passive interaction tool: it displays caller-authored questions, validates local input, and returns structured answers. It does not own decision timing, option generation, interpretation, a decision ledger, or workflow continuation.
 
-## Trigger
+## Invocation boundary
 
-1. An explicit request to use PlanMode Pro always qualifies, regardless of the current collaboration mode.
-2. Invoke automatically only when unresolved choices can materially change downstream scope, architecture, implementation, workflow, risk, priorities, or acceptance, or when several interdependent choices are clearer in a structured gate. Planning is one common use case, not a requirement.
-3. Do not auto-trigger for fact lookup, a simple yes/no choice, one ordinary low-impact clarification, or when the user asks for uninterrupted execution and safe assumptions are sufficient. Prefer ordinary conversation in those cases.
-4. Read [references/schema.md](references/schema.md) completely before authoring gate data.
-5. Ask 1-3 highest-impact questions per round by default; use up to 6 only when the user explicitly requests a larger gate or the questions are tightly coupled. Set `allowOther: true` and a concise `otherDescription` on every single-choice question. Use stable IDs and give every option, ranking item, matrix row/column, scale value, and allocation item a concise `description`. Render descriptions only through a circular `!` tooltip trigger immediately after the corresponding text. When a question has `description`, place the same trigger immediately after its prompt. Mark a recommendation only when the current evidence supports one.
-6. Gates never use `fetch`, XHR, WebSocket, remote images, fonts, scripts, services, storage, external runtimes, or model-context bridge calls. The only host write is the final `window.openai.sendFollowUpMessage` submission.
+1. Invoke only when the user or the current task explicitly requests PlanMode Pro. Mentioning an unresolved or high-impact decision is not sufficient.
+2. Never invoke implicitly, including for high-impact, interdependent, aesthetic, spatial, experiential, or prototype-dependent decisions.
+3. The caller must decide that the question is ready, author the questions and options, and choose whether another card is needed. If analysis, evidence, references, or prototypes are still needed, do that work outside PlanMode Pro first.
+4. A `planmode_pro_submission` is structured user input, not an automatic invocation. Do not render another card unless the user or current task explicitly invokes PlanMode Pro again.
+5. Read [references/schema.md](references/schema.md) completely before authoring gate data.
 
-## Multi-round flow
+## Neutral gate rules
 
-1. Create one stable `flowId` for the current task and start with `round: 1`. Use a unique `gateId` for each round.
-2. After each submission, absorb the answers into a rolling decision ledger with confirmed decisions, unresolved decisions, conflicts, assumptions, and risks. Keep this ledger in conversation context; never persist it externally.
-3. Render the next round only when at least one unresolved answer can materially change scope, architecture, implementation, workflow, risk, priorities, or acceptance. Reuse the same `flowId`, increment `round` by exactly one, and never repeat a resolved question unless a new contradiction requires explicit confirmation.
-4. Do not target a fixed number of rounds. Stop asking when the current task can proceed, high-impact conflicts are resolved, and remaining uncertainty is low impact. Then resume the user's task and produce the appropriate requested result using decisions from every round.
-5. If a submission prompt explicitly asks to continue the same decision flow, treat it as an invocation of this skill in the current task. Do not require the user to name the plugin again.
+1. Render only the questions and choices supplied by the caller. Do not add, remove, reorder, reinterpret, or recommend choices.
+2. Do not use recommendation badges or hidden defaults intended to steer the user.
+3. Question authors may make a question optional with `required: false` and may enable a free-text Other choice with `allowOther: true`.
+4. When the user needs explicit refusal paths such as “都不合适” or “证据不足”, the caller should include them as ordinary described choices. PlanMode Pro does not inject them automatically.
+5. Use stable question and choice IDs. Give every option, ranking item, matrix row/column, scale value, and allocation item a concise `description`. Render descriptions only through the circular `!` tooltip trigger immediately after the corresponding text. When a question has `description`, place the same trigger immediately after its prompt.
+6. A gate contains 1-6 questions. The caller, not PlanMode Pro, decides how many belong together.
+
+## Correlation metadata
+
+- `gateId` is required and identifies one card and its submission.
+- `flowId` is optional grouping metadata. It does not start or continue a workflow.
+- `sequence` is optional positive display/correlation metadata. It need not start at 1, remain contiguous, or increase by one.
+- Never generate or require `round`. Never infer that another gate should exist from `flowId` or `sequence`.
 
 ## Render
 
@@ -40,24 +47,32 @@ The script validates the data and embeds it into `assets/plan-gate-template.html
 
 Do not link to the generated file and do not fall back to an external app, iframe service, hosted form, or textual pseudo-form if inline cards are unavailable. Explain the limitation instead.
 
-## Continue
+## Submission
 
-The card submits one `planmode_pro_submission` through `window.openai.sendFollowUpMessage`. Treat that follow-up as the user's decisions, update the decision ledger, and either render the next justified round or resume and finish the current task. For compatibility, also accept an existing follow-up whose `kind` is `planmode_pro_visual_submission`; never generate that legacy kind. A completed card is frozen and collapses to a compact completion strip.
+The card submits one `planmode_pro_submission` through `window.openai.sendFollowUpMessage`. The follow-up contains only a short identification prefix and the structured submission; it carries no instruction to update a ledger, continue a flow, or render another card.
+
+Treat the returned answers as ordinary user input in the current task. The caller owns all interpretation and any later invocation. For compatibility, understand existing submissions that contain schema 1.3 `round` metadata or use `planmode_pro_visual_submission`, but never generate those formats and never treat them as automatic invocation.
+
+A completed card is frozen and collapses to a compact completion strip.
 
 ## End-to-end acceptance
 
-Pass multi-round acceptance only in a fresh task when all of these occur:
+Pass acceptance in a fresh task only when all of these occur:
 
-- Round 1 submits through the card and creates a user follow-up message without manual copying.
-- The next assistant turn automatically renders a distinct Round 2 card with the same `flowId`, `round: 2`, a unique `gateId`, and no repeated resolved question.
-- Submitting Round 2 either produces another justified round or the requested result, visibly incorporating decisions from both rounds.
-- Submitted cards remain frozen, each submission fires once, and the flow never switches to an external runtime, hosted service, or textual pseudo-form.
-- Explicit invocation works outside Plan Mode, and a qualifying high-impact decision can trigger the skill implicitly without the user naming it.
+- Explicit invocation works in any collaboration mode.
+- Without explicit invocation, PlanMode Pro does not appear, even when the task contains high-impact unresolved decisions.
+- A schema 2.0 gate renders with required `gateId` and without `flowId` or `sequence`.
+- Optional `flowId` and `sequence` are echoed without controlling workflow.
+- Optional questions can be skipped and required questions block incomplete submission.
+- The card submits once, freezes, and returns only structured answers without requesting another card.
+- The host does not automatically render a follow-up card after submission.
+- The flow never switches to an external runtime, hosted service, persistence layer, or textual pseudo-form.
 
-Static rendering, standalone-browser tests, or two unrelated cards do not prove multi-round acceptance.
+Static rendering or standalone-browser tests do not prove host submission behavior.
 
 ## Constraints
 
+- Gates never use `fetch`, XHR, WebSocket, remote images, fonts, scripts, services, storage, external runtimes, or model-context bridge calls. The only host write is the final `window.openai.sendFollowUpMessage` submission.
 - One question is visible at a time; no full-screen mode and no internal vertical scrolling.
 - Target widths are 320-736px with light/dark host themes, keyboard access, touch targets, and reduced motion.
 - Single choice may advance immediately. Ranking must support whole-row drag plus explicit up/down buttons.

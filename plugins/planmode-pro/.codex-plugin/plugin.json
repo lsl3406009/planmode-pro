@@ -1,22 +1,22 @@
 {
   "name": "planmode-pro",
-  "version": "0.3.0",
-  "description": "Render compact, adaptive decision gates inline in supported ChatGPT and Codex conversations without a backend.",
+  "version": "0.4.0",
+  "description": "Render compact, caller-authored decision cards inline without owning decision strategy or workflow continuation.",
   "author": {
     "name": "PlanMode Pro contributors"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "PlanMode Pro",
-    "shortDescription": "Inline decision gates with six validated question types.",
-    "longDescription": "Creates compact, conversation-native decision cards for adaptive, structured decision rounds without external services or storage.",
+    "shortDescription": "Passive inline decision cards with six validated question types.",
+    "longDescription": "Renders explicitly requested, caller-authored decision cards and returns structured answers without automatic triggering, recommendations, continuation, external services, or storage.",
     "developerName": "PlanMode Pro",
     "category": "Productivity",
     "capabilities": [
-      "Mode-independent inline decision gates",
+      "Explicitly invoked inline decision gates",
       "Six validated question types",
       "Offline, no-service rendering"
     ],
-    "defaultPrompt": "Use PlanMode Pro to clarify the current task's high-impact decisions."
+    "defaultPrompt": "Use PlanMode Pro to render an already-framed decision gate."
   }
 }

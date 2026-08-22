@@ -20,7 +20,7 @@ SUPPORTED_TYPES = {
     "allocation",
 }
 SAFE_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-SCHEMA_VERSION = "1.3.0"
+SCHEMA_VERSION = "2.0.0"
 
 
 def fail(message: str) -> None:
@@ -72,17 +72,19 @@ def validate_question(question: Any, index: int) -> str:
     question_id = require_text(question.get("id"), f"{path}.id")
     question_type = require_text(question.get("type"), f"{path}.type")
     require_text(question.get("prompt"), f"{path}.prompt")
+    if "required" in question and not isinstance(question["required"], bool):
+        fail(f"{path}.required must be a boolean")
     if question_type not in SUPPORTED_TYPES:
         fail(f"{path}.type is unsupported: {question_type}")
 
     if question_type in {"single_choice", "multi_choice"}:
         options = validate_named_items(question.get("options"), 1, 6, f"{path}.options")
-        if question_type == "single_choice" and question.get("allowOther") is not True:
-            fail(f"{path}.allowOther must be true for single_choice")
+        if "allowOther" in question and not isinstance(question["allowOther"], bool):
+            fail(f"{path}.allowOther must be a boolean")
         if question.get("allowOther") is True:
             require_text(question.get("otherDescription"), f"{path}.otherDescription")
-        if sum(1 for option in options if option.get("recommended") is True) > 1:
-            fail(f"{path}.options may recommend at most one option")
+        if any("recommended" in option for option in options):
+            fail(f"{path}.options must not contain recommended; PlanMode Pro renders neutral choices")
         if question_type == "multi_choice":
             available = len(options) + (1 if question.get("allowOther") is True else 0)
             minimum = question.get("minSelections", 1)
@@ -120,13 +122,19 @@ def validate_gate(data: Any) -> dict[str, Any]:
     version = require_text(data.get("schemaVersion"), "schemaVersion")
     if version != SCHEMA_VERSION:
         fail(f"schemaVersion must be {SCHEMA_VERSION}")
-    require_text(data.get("flowId"), "flowId")
-    round_number = data.get("round")
-    if isinstance(round_number, bool) or not isinstance(round_number, int) or round_number < 1:
-        fail("round must be a positive integer")
+    if "flowId" in data:
+        require_text(data.get("flowId"), "flowId")
+    if "round" in data:
+        fail("round is not supported; use optional sequence as non-controlling metadata")
+    if "sequence" in data:
+        sequence = data["sequence"]
+        if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 1:
+            fail("sequence must be a positive integer")
     require_text(data.get("gateId"), "gateId")
     if "stage" in data:
         require_text(data.get("stage"), "stage")
+    if "brief" in data:
+        require_text(data.get("brief"), "brief")
     questions = require_list(data.get("questions"), 1, 6, "questions")
     ids = [validate_question(question, index) for index, question in enumerate(questions)]
     if len(ids) != len(set(ids)):

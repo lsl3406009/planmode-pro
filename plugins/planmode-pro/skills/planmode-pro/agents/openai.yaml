@@ -1,6 +1,6 @@
 interface:
-  display_name: "PlanMode Pro"
-  short_description: "在对话中呈现六题型内嵌决策题卡"
-  default_prompt: "使用 $planmode-pro 梳理当前任务的高影响决策点。"
+  display_name: "专业计划模式"
+  short_description: "按需呈现六题型内嵌决策题卡"
+  default_prompt: "使用 $planmode-pro 呈现一张已经设计好的决策题卡。"
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false

@@ -55,7 +55,7 @@ class RepositoryTests(unittest.TestCase):
 
         manifest = json.loads((PLUGIN / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "planmode-pro")
-        self.assertEqual(manifest["version"], "0.3.0")
+        self.assertEqual(manifest["version"], "0.4.0")
         self.assertEqual(manifest["interface"]["displayName"], "PlanMode Pro")
         self.assertNotIn("+codex.", manifest["version"])
         self.assertNotIn("mcpServers", manifest)
@@ -96,12 +96,38 @@ class RepositoryTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             self.assertIn('kind: "planmode_pro_submission"', output.read_text(encoding="utf-8"))
 
-    def test_single_choice_requires_other(self) -> None:
+    def test_correlation_metadata_is_optional_and_round_is_rejected(self) -> None:
+        renderer = load_renderer()
+        fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        minimal = copy.deepcopy(fixture)
+        minimal.pop("flowId")
+        minimal.pop("sequence")
+        renderer.validate_gate(minimal)
+
+        invalid = copy.deepcopy(fixture)
+        invalid["round"] = 2
+        with self.assertRaisesRegex(ValueError, r"round is not supported"):
+            renderer.validate_gate(invalid)
+
+    def test_other_is_configurable_and_recommendations_are_rejected(self) -> None:
+        renderer = load_renderer()
+        fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        without_other = copy.deepcopy(fixture)
+        without_other["questions"][0].pop("allowOther")
+        without_other["questions"][0].pop("otherDescription")
+        renderer.validate_gate(without_other)
+
+        recommended = copy.deepcopy(fixture)
+        recommended["questions"][0]["options"][0]["recommended"] = True
+        with self.assertRaisesRegex(ValueError, r"must not contain recommended"):
+            renderer.validate_gate(recommended)
+
+    def test_optional_question_flag_is_boolean(self) -> None:
         renderer = load_renderer()
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
         invalid = copy.deepcopy(fixture)
-        invalid["questions"][0].pop("allowOther")
-        with self.assertRaisesRegex(ValueError, r"allowOther must be true for single_choice"):
+        invalid["questions"][0]["required"] = "false"
+        with self.assertRaisesRegex(ValueError, r"required must be a boolean"):
             renderer.validate_gate(invalid)
 
     def test_template_security_and_protocol_boundary(self) -> None:
@@ -111,18 +137,23 @@ class RepositoryTests(unittest.TestCase):
         self.assertNotIn("planmode_pro_visual_submission", template)
         self.assertIn("window.openai.sendFollowUpMessage", template)
         self.assertEqual(template.count("refreshCompletionControls(question);"), 2)
-        self.assertIn("请继续当前任务中的同一 PlanMode Pro 决策流程", template)
-        self.assertNotIn("请继续当前 Plan Mode", template)
+        self.assertIn("PlanMode Pro 结构化提交", template)
+        self.assertNotIn("自动生成下一轮", template)
+        self.assertNotIn("gate.round", template)
+        self.assertNotIn("pmv-recommended", template)
+        self.assertIn("skippedQuestionIds", template)
+        self.assertIn("incompleteIndex", template)
         for token in ("fetch(", "XMLHttpRequest", "new WebSocket", "localStorage", "sessionStorage", "ui/update-model-context"):
             self.assertNotIn(token, template)
 
-    def test_mode_independent_trigger_is_explicit(self) -> None:
+    def test_explicit_only_passive_invocation(self) -> None:
         instructions = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("regardless of the current collaboration mode", instructions)
-        self.assertIn("Invoke automatically only when unresolved choices can materially change", instructions)
-        self.assertIn("Do not auto-trigger for fact lookup", instructions)
-        self.assertNotIn("current collaboration mode is explicitly Plan", instructions)
-        self.assertNotIn("PlanMode Pro 仅可在 Plan Mode 中使用", instructions)
+        agent_metadata = (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
+        self.assertIn("Invoke only when the user or the current task explicitly requests PlanMode Pro", instructions)
+        self.assertIn("Never invoke implicitly", instructions)
+        self.assertIn("does not own decision timing", instructions)
+        self.assertIn("allow_implicit_invocation: false", agent_metadata)
+        self.assertNotIn("Invoke automatically only when unresolved choices can materially change", instructions)
         self.assertIn("planmode_pro_visual_submission", instructions)
 
 

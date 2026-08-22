@@ -242,13 +242,6 @@
     gap: 4px;
   }
 
-  #pmv-six-type-demo .pmv-recommended {
-    flex: 0 0 auto;
-    color: var(--primary);
-    font-size: 10.5px;
-    font-weight: 650;
-  }
-
   #pmv-six-type-demo .pmv-info-indicator {
     display: inline-grid;
     flex: 0 0 auto;
@@ -599,6 +592,22 @@
     font-size: 11.5px;
   }
 
+  #pmv-six-type-demo .pmv-skip {
+    justify-self: end;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    font: inherit;
+    font-size: 11.5px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  #pmv-six-type-demo .pmv-skip:hover {
+    color: var(--foreground);
+  }
+
   #pmv-six-type-demo button:focus-visible,
   #pmv-six-type-demo input:focus-visible,
   #pmv-six-type-demo textarea:focus-visible {
@@ -654,6 +663,7 @@
       submitted: false,
       submission: null,
       answered: new Set(),
+      skipped: new Set(),
       drag: null
     };
 
@@ -730,6 +740,8 @@
     }
 
     function validate(question) {
+      if (state.skipped.has(question.id)) return "";
+      if (question.required === false && !state.answered.has(question.id)) return "";
       const answer = state.answers[question.id];
       if (question.type === "single_choice") {
         if (!answer?.optionId) return "请选择一个选项。";
@@ -778,11 +790,17 @@
     }
 
     function isAnswered(question) {
-      return state.answered.has(question.id) && !validate(question);
+      return state.answered.has(question.id) && !state.skipped.has(question.id) && !validate(question);
     }
 
     function markAnswered(question) {
+      state.skipped.delete(question.id);
       state.answered.add(question.id);
+    }
+
+    function markSkipped(question) {
+      state.answered.delete(question.id);
+      state.skipped.add(question.id);
     }
 
     function renderChoice(question, multiple) {
@@ -799,7 +817,6 @@
               <span class="pmv-node ${multiple ? "pmv-multi" : ""} ${selected.includes(option.id) ? "pmv-active" : ""}" aria-hidden="true">${selected.includes(option.id) && multiple ? "✓" : option.id === "__other__" ? "✎" : index + 1}</span>
               <span class="pmv-surface">
                 <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(option.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(option.description)}" aria-hidden="true">!</i></span>
-                ${option.recommended ? '<span class="pmv-recommended">推荐</span>' : ""}
               </span>
             </button>`).join("")}
           ${selected.includes("__other__") ? `
@@ -920,29 +937,37 @@
 
     function buildSubmission() {
       gate.questions.filter((question) => question.type === "allocation").forEach(syncAllocationAnswer);
+      const answeredQuestions = gate.questions.filter((question) => state.answered.has(question.id) && !state.skipped.has(question.id));
+      const skippedQuestionIds = gate.questions
+        .filter((question) => question.required === false && !state.answered.has(question.id))
+        .map((question) => question.id);
       return {
         kind: "planmode_pro_submission",
         schemaVersion: gate.schemaVersion,
-        flowId: gate.flowId,
-        round: gate.round,
         gateId: gate.gateId,
+        ...(gate.flowId ? { flowId: gate.flowId } : {}),
+        ...(gate.sequence ? { sequence: gate.sequence } : {}),
         ...(gate.stage ? { stage: gate.stage } : {}),
         status: "completed",
-        answers: gate.questions.map((question) => ({
+        answers: answeredQuestions.map((question) => ({
           questionId: question.id,
           type: question.type,
           value: state.answers[question.id]
-        }))
+        })),
+        ...(skippedQuestionIds.length ? { skippedQuestionIds } : {})
       };
     }
 
     function renderSummary() {
+      const submission = state.submission ?? buildSubmission();
+      const answeredQuestions = gate.questions.filter((question) => submission.answers.some((answer) => answer.questionId === question.id));
+      const skippedCount = submission.skippedQuestionIds?.length ?? 0;
       root.innerHTML = `
-        <section class="pmv-summary-strip" aria-labelledby="pmv-summary-title" title="${escapeHtml(gate.questions.map((question) => `${question.prompt}：${answerSummary(question)}`).join("\n"))}">
+        <section class="pmv-summary-strip" aria-labelledby="pmv-summary-title" title="${escapeHtml(answeredQuestions.map((question) => `${question.prompt}：${answerSummary(question)}`).join("\n"))}">
           <span class="pmv-complete-icon" aria-hidden="true">✓</span>
           <div>
-            <p class="pmv-complete-title" id="pmv-summary-title">第 ${gate.round} 轮已提交</p>
-            <p class="pmv-complete-copy">ChatGPT 正在更新决策并判断是否进入下一轮 · ${gate.questions.length}/${gate.questions.length} 题答案已冻结</p>
+            <p class="pmv-complete-title" id="pmv-summary-title">题卡已提交</p>
+            <p class="pmv-complete-copy">已返回 ${submission.answers.length} 个答案${skippedCount ? `，跳过 ${skippedCount} 题` : ""} · 结果已冻结</p>
           </div>
           <span class="pmv-complete-chevron" aria-hidden="true">›</span>
         </section>`;
@@ -956,24 +981,26 @@
       const question = currentQuestion();
       const currentComplete = !validate(question);
       root.innerHTML = `
-        <section class="pmv-shell" aria-label="PlanMode Pro 六题型决策">
+        <section class="pmv-shell" aria-label="PlanMode Pro 决策题卡">
           <header class="pmv-header">
             <div class="pmv-heading">
-              <p class="pmv-eyebrow">PlanMode Pro · 第 ${gate.round} 轮${gate.stage ? " · " + escapeHtml(gate.stage) : ""}</p>
+              <p class="pmv-eyebrow">PlanMode Pro${gate.stage ? " · " + escapeHtml(gate.stage) : ""}</p>
               <h2 ${question.description ? `aria-label="${escapeHtml(question.prompt)} 说明：${escapeHtml(question.description)}"` : ""}><span>${escapeHtml(question.prompt)}</span>${question.description ? `<i class="pmv-info-indicator pmv-question-info" data-tooltip="${escapeHtml(question.description)}" aria-hidden="true">!</i>` : ""}</h2>
             </div>
             <div class="pmv-meta">
               <span class="pmv-type-badge">${escapeHtml(questionTypeLabel(question.type))}</span>
+              ${question.required === false ? '<span class="pmv-type-badge">可选</span>' : ""}
               <span class="pmv-step-label">${state.currentIndex + 1}/${gate.questions.length}</span>
             </div>
           </header>
           <div class="pmv-question">${renderQuestion(question)}</div>
           ${state.error ? `<p class="pmv-error" role="alert">${escapeHtml(state.error)}</p>` : ""}
           <p class="pmv-live" aria-live="polite">${escapeHtml(state.liveMessage)}</p>
+          ${question.required === false ? '<button class="pmv-skip" type="button" data-action="skip">跳过此题</button>' : ""}
           <nav class="pmv-pager" aria-label="题目导航">
             <button class="pmv-circle-nav" type="button" data-action="back" ${state.currentIndex === 0 || state.submitting ? "disabled" : ""} aria-label="上一题">‹</button>
             <div class="pmv-dots">
-              ${gate.questions.map((candidate, index) => `<button type="button" class="pmv-dot ${index === state.currentIndex ? "pmv-current" : ""} ${isAnswered(candidate) ? "pmv-done" : ""}" data-goto="${index}" aria-label="第 ${index + 1} 题${isAnswered(candidate) ? "，已填写" : "，未填写"}"></button>`).join("")}
+              ${gate.questions.map((candidate, index) => `<button type="button" class="pmv-dot ${index === state.currentIndex ? "pmv-current" : ""} ${isAnswered(candidate) ? "pmv-done" : ""}" data-goto="${index}" aria-label="第 ${index + 1} 题${isAnswered(candidate) ? "，已填写" : state.skipped.has(candidate.id) ? "，已跳过" : "，未填写"}"></button>`).join("")}
             </div>
             <button class="pmv-circle-nav" type="button" data-action="next" ${state.currentIndex === gate.questions.length - 1 || !currentComplete || state.submitting ? "disabled" : ""} aria-label="下一题">›</button>
             ${state.currentIndex < gate.questions.length - 1
@@ -995,7 +1022,7 @@
       if (dot) {
         const answered = isAnswered(question);
         dot.classList.toggle("pmv-done", answered);
-        dot.setAttribute("aria-label", `第 ${state.currentIndex + 1} 题${answered ? "，已填写" : "，未填写"}`);
+        dot.setAttribute("aria-label", `第 ${state.currentIndex + 1} 题${answered ? "，已填写" : state.skipped.has(question.id) ? "，已跳过" : "，未填写"}`);
       }
     }
 
@@ -1169,7 +1196,8 @@
           root.querySelector("[data-choice-id], [data-rank-move], [data-matrix-row], [data-scale-id], input, textarea")?.focus();
           return;
         }
-        markAnswered(question);
+        if (question.required === false && !state.answered.has(question.id)) markSkipped(question);
+        else markAnswered(question);
         state.currentIndex += 1;
         state.error = "";
         state.liveMessage = "";
@@ -1178,6 +1206,16 @@
       root.querySelector('[data-action="next"]')?.addEventListener("click", proceed);
       root.querySelector('[data-action="proceed"]')?.addEventListener("click", proceed);
       root.querySelector('[data-action="submit"]')?.addEventListener("click", submit);
+      root.querySelector('[data-action="skip"]')?.addEventListener("click", () => {
+        markSkipped(question);
+        state.error = "";
+        state.liveMessage = "";
+        if (state.currentIndex === gate.questions.length - 1) submit();
+        else {
+          state.currentIndex += 1;
+          render();
+        }
+      });
       root.querySelectorAll("[data-goto]").forEach((button) => {
         button.addEventListener("click", () => {
           state.currentIndex = Number(button.dataset.goto);
@@ -1304,10 +1342,23 @@
 
     async function submit() {
       if (state.submitting || state.submitted) return;
+      const current = currentQuestion();
+      if (!validate(current) && current.required !== false && !state.answered.has(current.id)) {
+        markAnswered(current);
+      }
       const invalidIndex = gate.questions.findIndex((question) => validate(question));
       if (invalidIndex >= 0) {
         state.currentIndex = invalidIndex;
         state.error = validate(gate.questions[invalidIndex]);
+        state.liveMessage = "";
+        render();
+        root.querySelector("input, textarea, button")?.focus();
+        return;
+      }
+      const incompleteIndex = gate.questions.findIndex((question) => question.required !== false && !state.answered.has(question.id));
+      if (incompleteIndex >= 0) {
+        state.currentIndex = incompleteIndex;
+        state.error = "请确认这道必答题后再提交。";
         state.liveMessage = "";
         render();
         root.querySelector("input, textarea, button")?.focus();
@@ -1323,10 +1374,10 @@
       state.error = "";
       render();
       const submission = buildSubmission();
-      const prompt = `我填好了。请继续当前任务中的同一 PlanMode Pro 决策流程。先吸收本轮答案并更新已确认事项、待确认事项、冲突、假设与风险；如果仍有会实质改变范围、架构、实施、工作流、风险、优先级或验收的未决项，请使用同一个 flowId、round + 1 和新的 gateId 自动生成下一轮内嵌题卡，不要重复已解决问题；否则停止提问，并依据所有轮次的决策继续完成我当前的请求。结构化结果：${JSON.stringify(submission)}`;
+      const prompt = `PlanMode Pro 结构化提交：${JSON.stringify(submission)}`;
       try {
         await window.openai.sendFollowUpMessage({
-          title: "提交 PlanMode Pro 决策",
+          title: "提交 PlanMode Pro 答案",
           prompt
         });
         state.submission = submission;
