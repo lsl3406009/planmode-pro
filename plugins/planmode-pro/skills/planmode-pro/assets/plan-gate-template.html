@@ -158,7 +158,7 @@
     clip: rect(0 0 0 0);
   }
 
-  #pmv-six-type-demo .pmv-choice-row,
+  #pmv-six-type-demo .pmv-choice-control,
   #pmv-six-type-demo .pmv-ranking-row,
   #pmv-six-type-demo .pmv-matrix-row {
     display: grid;
@@ -169,6 +169,11 @@
   }
 
   #pmv-six-type-demo .pmv-choice-row {
+    position: relative;
+    width: 100%;
+  }
+
+  #pmv-six-type-demo .pmv-choice-control {
     padding: 0;
     border: 0;
     background: transparent;
@@ -216,7 +221,7 @@
     transition: background-color 120ms ease, border-color 120ms ease;
   }
 
-  #pmv-six-type-demo .pmv-choice-row:hover .pmv-surface,
+  #pmv-six-type-demo .pmv-choice-control:hover .pmv-surface,
   #pmv-six-type-demo .pmv-ranking-row:hover .pmv-surface {
     border-color: var(--border);
     background: var(--pmv-soft-hover);
@@ -226,6 +231,10 @@
   #pmv-six-type-demo .pmv-ranking-row.pmv-dragging .pmv-surface {
     border-color: var(--pmv-selected-border);
     background: var(--pmv-selected);
+  }
+
+  #pmv-six-type-demo .pmv-choice-row .pmv-surface {
+    padding-right: 40px;
   }
 
   #pmv-six-type-demo .pmv-option-copy {
@@ -240,6 +249,22 @@
     min-width: 0;
     align-items: center;
     gap: 4px;
+  }
+
+  #pmv-six-type-demo .pmv-info-trigger {
+    position: relative;
+    z-index: 2;
+    display: inline-grid;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
   }
 
   #pmv-six-type-demo .pmv-info-indicator {
@@ -259,11 +284,8 @@
     transition: background-color 120ms ease, border-color 120ms ease;
   }
 
-  #pmv-six-type-demo .pmv-info-indicator[data-tooltip] {
-    cursor: inherit;
-  }
-
-  #pmv-six-type-demo .pmv-info-indicator[data-tooltip]:hover {
+  #pmv-six-type-demo .pmv-info-trigger:hover .pmv-info-indicator,
+  #pmv-six-type-demo .pmv-info-trigger[aria-expanded="true"] .pmv-info-indicator {
     border-color: var(--primary);
     background: color-mix(in srgb, var(--primary) 22%, transparent);
   }
@@ -271,6 +293,74 @@
   #pmv-six-type-demo .pmv-question-info {
     margin-left: 4px;
     vertical-align: -2px;
+  }
+
+  #pmv-six-type-demo .pmv-choice-info,
+  #pmv-six-type-demo .pmv-option-with-info > .pmv-info-trigger {
+    position: absolute;
+    top: 50%;
+    right: 1px;
+    transform: translateY(-50%);
+  }
+
+  #pmv-six-type-demo .pmv-option-with-info {
+    position: relative;
+    min-width: 0;
+  }
+
+  #pmv-six-type-demo .pmv-option-with-info > .pmv-matrix-option,
+  #pmv-six-type-demo .pmv-option-with-info > .pmv-scale-option {
+    width: 100%;
+    padding-right: 38px;
+  }
+
+  #pmv-six-type-demo .pmv-label-with-info {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #pmv-six-type-demo .pmv-info-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px;
+    padding: 8px 9px;
+    border: 1px solid var(--pmv-selected-border);
+    border-radius: 12px;
+    background: var(--pmv-selected);
+    color: var(--foreground);
+  }
+
+  #pmv-six-type-demo .pmv-info-title,
+  #pmv-six-type-demo .pmv-info-copy {
+    margin: 0;
+  }
+
+  #pmv-six-type-demo .pmv-info-title {
+    font-size: 11.5px;
+    font-weight: 650;
+  }
+
+  #pmv-six-type-demo .pmv-info-copy {
+    margin-top: 2px;
+    color: var(--muted-foreground);
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  #pmv-six-type-demo .pmv-info-close {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--background);
+    color: var(--foreground);
+    cursor: pointer;
+    touch-action: manipulation;
   }
 
   #pmv-six-type-demo .pmv-other-input {
@@ -555,7 +645,7 @@
 
   #pmv-six-type-demo .pmv-summary-strip {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) 20px;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
     align-items: center;
     gap: 9px;
     min-height: 56px;
@@ -587,9 +677,64 @@
   }
 
   #pmv-six-type-demo .pmv-complete-copy,
-  #pmv-six-type-demo .pmv-complete-chevron {
+  #pmv-six-type-demo .pmv-recovery-copy {
     color: var(--muted-foreground);
     font-size: 11.5px;
+  }
+
+  #pmv-six-type-demo .pmv-summary-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  #pmv-six-type-demo .pmv-summary-action,
+  #pmv-six-type-demo .pmv-recovery-action {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--foreground);
+    cursor: pointer;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  #pmv-six-type-demo .pmv-summary-action:hover,
+  #pmv-six-type-demo .pmv-recovery-action:hover {
+    border-color: color-mix(in srgb, var(--primary) 48%, var(--border));
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-summary-primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  #pmv-six-type-demo .pmv-summary-primary:hover {
+    background: var(--primary);
+    filter: brightness(1.04);
+  }
+
+  #pmv-six-type-demo .pmv-recovery-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 9px;
+    border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--primary) 6%, transparent);
+  }
+
+  #pmv-six-type-demo .pmv-recovery-copy {
+    margin: 0;
+    line-height: 1.35;
   }
 
   #pmv-six-type-demo .pmv-skip {
@@ -615,13 +760,50 @@
     outline-offset: 2px;
   }
 
+  @media (hover: none), (pointer: coarse) {
+    #pmv-six-type-demo .pmv-info-trigger {
+      width: 44px;
+      height: 44px;
+    }
+
+    #pmv-six-type-demo .pmv-choice-control,
+    #pmv-six-type-demo .pmv-surface,
+    #pmv-six-type-demo .pmv-matrix-option,
+    #pmv-six-type-demo .pmv-number-input,
+    #pmv-six-type-demo .pmv-summary-action,
+    #pmv-six-type-demo .pmv-recovery-action {
+      min-height: 44px;
+    }
+
+    #pmv-six-type-demo .pmv-choice-row .pmv-surface,
+    #pmv-six-type-demo .pmv-option-with-info > .pmv-matrix-option,
+    #pmv-six-type-demo .pmv-option-with-info > .pmv-scale-option {
+      padding-right: 46px;
+    }
+  }
+
   @media (max-width: 480px) {
     #pmv-six-type-demo .pmv-shell {
       padding: 11px 10px 9px;
     }
 
     #pmv-six-type-demo .pmv-scale-options {
-      grid-template-columns: repeat(5, minmax(46px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important;
+    }
+
+    #pmv-six-type-demo .pmv-scale-options .pmv-option-with-info {
+      display: grid;
+      grid-template-columns: minmax(44px, 1fr) 44px;
+      gap: 2px;
+    }
+
+    #pmv-six-type-demo .pmv-scale-options .pmv-option-with-info > .pmv-scale-option {
+      padding-right: 8px;
+    }
+
+    #pmv-six-type-demo .pmv-scale-options .pmv-option-with-info > .pmv-info-trigger {
+      position: static;
+      transform: none;
     }
 
     #pmv-six-type-demo .pmv-matrix-options {
@@ -635,6 +817,29 @@
     #pmv-six-type-demo .pmv-primary {
       grid-column: 1 / -1;
       grid-row: 2;
+      width: 100%;
+    }
+
+    #pmv-six-type-demo .pmv-summary-strip {
+      grid-template-columns: 28px minmax(0, 1fr);
+    }
+
+    #pmv-six-type-demo .pmv-summary-actions {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #pmv-six-type-demo .pmv-summary-action {
+      width: 100%;
+    }
+
+    #pmv-six-type-demo .pmv-recovery-bar {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    #pmv-six-type-demo .pmv-recovery-action {
       width: 100%;
     }
   }
@@ -660,8 +865,10 @@
       error: "",
       liveMessage: "",
       submitting: false,
-      submitted: false,
-      submission: null,
+      collapsed: false,
+      lastSubmission: null,
+      delivery: null,
+      info: null,
       answered: new Set(),
       skipped: new Set(),
       drag: null
@@ -705,6 +912,58 @@
 
     function currentQuestion() {
       return gate.questions[state.currentIndex];
+    }
+
+    function renderInfoTrigger(key, label, description, className = "") {
+      const expanded = state.info?.key === key;
+      return `<button type="button" class="pmv-info-trigger ${className}" data-info-key="${escapeHtml(key)}" data-info-label="${escapeHtml(label)}" data-info-description="${escapeHtml(description)}" data-tooltip="${escapeHtml(description)}" aria-label="查看“${escapeHtml(label)}”的说明" aria-expanded="${expanded}" aria-controls="pmv-info-panel"><span class="pmv-info-indicator" aria-hidden="true">!</span></button>`;
+    }
+
+    function renderInfoPanel() {
+      if (!state.info) return "";
+      return `
+        <aside class="pmv-info-panel" id="pmv-info-panel" role="note" aria-labelledby="pmv-info-title" aria-describedby="pmv-info-copy">
+          <div>
+            <p class="pmv-info-title" id="pmv-info-title">${escapeHtml(state.info.label)}</p>
+            <p class="pmv-info-copy" id="pmv-info-copy">${escapeHtml(state.info.description)}</p>
+          </div>
+          <button class="pmv-info-close" type="button" data-action="close-info">关闭</button>
+        </aside>`;
+    }
+
+    function closeInfo() {
+      const key = state.info?.key;
+      if (!key) return;
+      state.info = null;
+      render();
+      root.querySelector(`[data-info-key="${CSS.escape(key)}"]`)?.focus();
+    }
+
+    function bindInfoEvents() {
+      root.querySelectorAll("[data-info-key]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const key = button.dataset.infoKey;
+          if (state.info?.key === key) {
+            closeInfo();
+            return;
+          }
+          state.info = {
+            key,
+            label: button.dataset.infoLabel,
+            description: button.dataset.infoDescription,
+            questionId: currentQuestion().id
+          };
+          render();
+          root.querySelector('[data-action="close-info"]')?.focus();
+        });
+      });
+      root.querySelector('[data-action="close-info"]')?.addEventListener("click", closeInfo);
+      root.querySelector(".pmv-shell")?.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && state.info) {
+          event.preventDefault();
+          closeInfo();
+        }
+      });
     }
 
     function questionTypeLabel(type) {
@@ -813,12 +1072,13 @@
         <fieldset class="pmv-choice-stack">
           <legend>${escapeHtml(question.prompt)}</legend>
           ${options.map((option, index) => `
-            <button type="button" class="pmv-choice-row ${selected.includes(option.id) ? "pmv-selected" : ""}" data-choice-id="${escapeHtml(option.id)}" aria-label="${escapeHtml(option.label)}。说明：${escapeHtml(option.description)}" aria-pressed="${selected.includes(option.id)}">
-              <span class="pmv-node ${multiple ? "pmv-multi" : ""} ${selected.includes(option.id) ? "pmv-active" : ""}" aria-hidden="true">${selected.includes(option.id) && multiple ? "✓" : option.id === "__other__" ? "✎" : index + 1}</span>
-              <span class="pmv-surface">
-                <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(option.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(option.description)}" aria-hidden="true">!</i></span>
-              </span>
-            </button>`).join("")}
+            <div class="pmv-choice-row ${selected.includes(option.id) ? "pmv-selected" : ""}">
+              <button type="button" class="pmv-choice-control" data-choice-id="${escapeHtml(option.id)}" aria-label="${escapeHtml(option.label)}。说明：${escapeHtml(option.description)}" aria-pressed="${selected.includes(option.id)}">
+                <span class="pmv-node ${multiple ? "pmv-multi" : ""} ${selected.includes(option.id) ? "pmv-active" : ""}" aria-hidden="true">${selected.includes(option.id) && multiple ? "✓" : option.id === "__other__" ? "✎" : index + 1}</span>
+                <span class="pmv-surface"><span class="pmv-option-copy">${escapeHtml(option.label)}</span></span>
+              </button>
+              ${renderInfoTrigger(`${question.id}:option:${option.id}`, option.label, option.description, "pmv-choice-info")}
+            </div>`).join("")}
           ${selected.includes("__other__") ? `
             <textarea class="pmv-other-input" id="${question.id}-other" rows="2" aria-label="其他内容" placeholder="写一个更合适的选项">${escapeHtml(answer.otherText ?? "")}</textarea>
           ` : ""}
@@ -837,7 +1097,8 @@
                 <div class="pmv-ranking-row" data-rank-id="${escapeHtml(id)}" data-rank-drag="${escapeHtml(id)}" role="listitem" aria-label="第 ${index + 1} 位：${escapeHtml(item.label)}。说明：${escapeHtml(item.description)} 可拖动调整。">
                   <span class="pmv-node pmv-rank-number" aria-hidden="true">${index + 1}</span>
                   <span class="pmv-surface">
-                    <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(item.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(item.description)}" aria-hidden="true">!</i></span>
+                    <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(item.label)}</span></span>
+                    ${renderInfoTrigger(`${question.id}:item:${item.id}`, item.label, item.description)}
                     <span class="pmv-ranking-actions">
                       <button class="pmv-icon-action" type="button" data-rank-move="up" data-rank-id="${escapeHtml(id)}" ${index === 0 ? "disabled" : ""} aria-label="上移 ${escapeHtml(item.label)}">↑</button>
                       <button class="pmv-icon-action" type="button" data-rank-move="down" data-rank-id="${escapeHtml(id)}" ${index === answer.itemIds.length - 1 ? "disabled" : ""} aria-label="下移 ${escapeHtml(item.label)}">↓</button>
@@ -859,9 +1120,9 @@
             <div class="pmv-matrix-row">
               <span class="pmv-node ${answer.selections[row.id] ? "pmv-active" : ""}" aria-hidden="true">${rowIndex + 1}</span>
               <div class="pmv-matrix-surface">
-                <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(row.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(row.description)}" aria-hidden="true">!</i></span>
+                <div class="pmv-label-with-info"><span class="pmv-option-copy">${escapeHtml(row.label)}</span>${renderInfoTrigger(`${question.id}:row:${row.id}`, row.label, row.description)}</div>
                 <div class="pmv-matrix-options" role="radiogroup" aria-label="${escapeHtml(row.label)}。说明：${escapeHtml(row.description)}" style="grid-template-columns:repeat(${question.columns.length},minmax(0,1fr))">
-                  ${question.columns.map((column) => `<button type="button" class="pmv-matrix-option ${answer.selections[row.id] === column.id ? "pmv-selected" : ""}" data-matrix-row="${escapeHtml(row.id)}" data-matrix-column="${escapeHtml(column.id)}" role="radio" aria-label="${escapeHtml(column.label)}。说明：${escapeHtml(column.description)}" aria-checked="${answer.selections[row.id] === column.id}"><span class="pmv-option-label"><span>${escapeHtml(column.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(column.description)}" aria-hidden="true">!</i></span></button>`).join("")}
+                  ${question.columns.map((column) => `<div class="pmv-option-with-info"><button type="button" class="pmv-matrix-option ${answer.selections[row.id] === column.id ? "pmv-selected" : ""}" data-matrix-row="${escapeHtml(row.id)}" data-matrix-column="${escapeHtml(column.id)}" role="radio" aria-label="${escapeHtml(column.label)}。说明：${escapeHtml(column.description)}" aria-checked="${answer.selections[row.id] === column.id}"><span>${escapeHtml(column.label)}</span></button>${renderInfoTrigger(`${question.id}:column:${row.id}:${column.id}`, column.label, column.description)}</div>`).join("")}
                 </div>
               </div>
             </div>`).join("")}
@@ -875,9 +1136,10 @@
           <legend>${escapeHtml(question.prompt)}</legend>
           <div class="pmv-scale-options" role="radiogroup" aria-label="${escapeHtml(question.prompt)}" style="grid-template-columns:repeat(${question.values.length},minmax(0,1fr))">
             ${question.values.map((value) => `
-              <button type="button" class="pmv-scale-option ${answer.valueId === value.id ? "pmv-selected" : ""}" data-scale-id="${escapeHtml(value.id)}" role="radio" aria-label="${escapeHtml(value.label)}。说明：${escapeHtml(value.description)}" aria-checked="${answer.valueId === value.id}">
-                <span class="pmv-option-label"><span class="pmv-scale-number">${escapeHtml(value.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(value.description)}" aria-hidden="true">!</i></span>
-              </button>`).join("")}
+              <div class="pmv-option-with-info">
+                <button type="button" class="pmv-scale-option ${answer.valueId === value.id ? "pmv-selected" : ""}" data-scale-id="${escapeHtml(value.id)}" role="radio" aria-label="${escapeHtml(value.label)}。说明：${escapeHtml(value.description)}" aria-checked="${answer.valueId === value.id}"><span class="pmv-scale-number">${escapeHtml(value.label)}</span></button>
+                ${renderInfoTrigger(`${question.id}:value:${value.id}`, value.label, value.description)}
+              </div>`).join("")}
           </div>
         </fieldset>`;
     }
@@ -893,7 +1155,7 @@
           </div>
           ${question.items.map((item) => `
             <div class="pmv-allocation-row">
-              <label class="pmv-allocation-label" for="${question.id}-${item.id}-range"><span class="pmv-allocation-name"><span>${escapeHtml(item.label)}</span><i class="pmv-info-indicator" data-tooltip="${escapeHtml(item.description)}" aria-hidden="true">!</i></span><output class="pmv-allocation-output" id="${question.id}-${item.id}-output">${answer.values[item.id]} · ${formatRatio(ratios[item.id])}</output></label>
+              <div class="pmv-allocation-label"><span class="pmv-allocation-name"><label for="${question.id}-${item.id}-range">${escapeHtml(item.label)}</label>${renderInfoTrigger(`${question.id}:allocation:${item.id}`, item.label, item.description)}</span><output class="pmv-allocation-output" id="${question.id}-${item.id}-output">${answer.values[item.id]} · ${formatRatio(ratios[item.id])}</output></div>
               <div class="pmv-allocation-control">
                 <input id="${question.id}-${item.id}-range" data-allocation-id="${escapeHtml(item.id)}" data-allocation-kind="range" type="range" min="${question.min}" max="${question.max}" step="${question.step}" value="${answer.values[item.id]}" aria-label="${escapeHtml(item.label)}权值。说明：${escapeHtml(item.description)}">
                 <input class="pmv-number-input" id="${question.id}-${item.id}-number" data-allocation-id="${escapeHtml(item.id)}" data-allocation-kind="number" type="number" inputmode="decimal" min="${question.min}" max="${question.max}" step="${question.step}" value="${answer.values[item.id]}" aria-label="${escapeHtml(item.label)}权值。说明：${escapeHtml(item.description)}">
@@ -952,40 +1214,71 @@
         answers: answeredQuestions.map((question) => ({
           questionId: question.id,
           type: question.type,
-          value: state.answers[question.id]
+          value: JSON.parse(JSON.stringify(state.answers[question.id]))
         })),
         ...(skippedQuestionIds.length ? { skippedQuestionIds } : {})
       };
     }
 
     function renderSummary() {
-      const submission = state.submission ?? buildSubmission();
+      const submission = state.lastSubmission ?? buildSubmission();
       const answeredQuestions = gate.questions.filter((question) => submission.answers.some((answer) => answer.questionId === question.id));
       const skippedCount = submission.skippedQuestionIds?.length ?? 0;
+      const copied = state.delivery === "copied";
+      const draftChanged = Boolean(state.lastSubmission) && JSON.stringify(buildSubmission()) !== JSON.stringify(state.lastSubmission);
+      const title = draftChanged
+        ? "题卡保留了未重新提交的修改"
+        : copied ? "题卡内容已复制" : "已打开发送确认";
+      const detail = draftChanged
+        ? copied ? "上次结果已复制；新修改尚未重新复制" : "上次结果已交给发送窗口；新修改尚未再次发送"
+        : copied
+          ? `已复制 ${submission.answers.length} 个答案${skippedCount ? `，跳过 ${skippedCount} 题` : ""} · 请粘贴发送；答案仍保留`
+          : `已准备 ${submission.answers.length} 个答案${skippedCount ? `，跳过 ${skippedCount} 题` : ""} · 如取消发送，可在这里重试`;
       root.innerHTML = `
         <section class="pmv-summary-strip" aria-labelledby="pmv-summary-title" title="${escapeHtml(answeredQuestions.map((question) => `${question.prompt}：${answerSummary(question)}`).join("\n"))}">
           <span class="pmv-complete-icon" aria-hidden="true">✓</span>
           <div>
-            <p class="pmv-complete-title" id="pmv-summary-title">题卡已提交</p>
-            <p class="pmv-complete-copy">已返回 ${submission.answers.length} 个答案${skippedCount ? `，跳过 ${skippedCount} 题` : ""} · 结果已冻结</p>
+            <p class="pmv-complete-title" id="pmv-summary-title">${title}</p>
+            <p class="pmv-complete-copy">${detail}</p>
           </div>
-          <span class="pmv-complete-chevron" aria-hidden="true">›</span>
+          <div class="pmv-summary-actions">
+            <button class="pmv-summary-action pmv-summary-primary" type="button" data-action="edit-result">${draftChanged ? "继续修改" : "查看 / 修改"}</button>
+            <button class="pmv-summary-action" type="button" data-action="redeliver">${copied ? "再次复制" : "再次发送"}</button>
+          </div>
         </section>`;
+      bindSummaryEvents();
+    }
+
+    function bindSummaryEvents() {
+      root.querySelector('[data-action="edit-result"]')?.addEventListener("click", () => {
+        state.collapsed = false;
+        state.currentIndex = 0;
+        state.error = "";
+        state.liveMessage = "答案已恢复，可查看或修改。";
+        render();
+        root.querySelector('[data-action="collapse-result"]')?.focus();
+      });
+      root.querySelector('[data-action="redeliver"]')?.addEventListener("click", () => {
+        state.collapsed = false;
+        state.currentIndex = gate.questions.length - 1;
+        submit();
+      });
     }
 
     function render() {
-      if (state.submitted) {
+      if (state.collapsed) {
         renderSummary();
         return;
       }
       const question = currentQuestion();
+      if (state.info?.questionId !== question.id) state.info = null;
       const currentComplete = !validate(question);
       root.innerHTML = `
         <section class="pmv-shell" aria-label="PlanMode Pro 决策题卡">
           <header class="pmv-header">
             <div class="pmv-heading">
               <p class="pmv-eyebrow">PlanMode Pro${gate.stage ? " · " + escapeHtml(gate.stage) : ""}</p>
-              <h2 ${question.description ? `aria-label="${escapeHtml(question.prompt)} 说明：${escapeHtml(question.description)}"` : ""}><span>${escapeHtml(question.prompt)}</span>${question.description ? `<i class="pmv-info-indicator pmv-question-info" data-tooltip="${escapeHtml(question.description)}" aria-hidden="true">!</i>` : ""}</h2>
+              <h2><span>${escapeHtml(question.prompt)}</span>${question.description ? renderInfoTrigger(`${question.id}:question`, question.prompt, question.description, "pmv-question-info") : ""}</h2>
             </div>
             <div class="pmv-meta">
               <span class="pmv-type-badge">${escapeHtml(questionTypeLabel(question.type))}</span>
@@ -993,6 +1286,12 @@
               <span class="pmv-step-label">${state.currentIndex + 1}/${gate.questions.length}</span>
             </div>
           </header>
+          ${renderInfoPanel()}
+          ${state.lastSubmission ? `
+            <div class="pmv-recovery-bar">
+              <p class="pmv-recovery-copy">上次结果和当前答案仍保留；修改后可重新提交。</p>
+              <button class="pmv-recovery-action" type="button" data-action="collapse-result">收起题卡</button>
+            </div>` : ""}
           <div class="pmv-question">${renderQuestion(question)}</div>
           ${state.error ? `<p class="pmv-error" role="alert">${escapeHtml(state.error)}</p>` : ""}
           <p class="pmv-live" aria-live="polite">${escapeHtml(state.liveMessage)}</p>
@@ -1009,6 +1308,7 @@
           </nav>
         </section>`;
       bindQuestionEvents(question);
+      bindInfoEvents();
     }
 
     function refreshCompletionControls(question) {
@@ -1206,6 +1506,13 @@
       root.querySelector('[data-action="next"]')?.addEventListener("click", proceed);
       root.querySelector('[data-action="proceed"]')?.addEventListener("click", proceed);
       root.querySelector('[data-action="submit"]')?.addEventListener("click", submit);
+      root.querySelector('[data-action="collapse-result"]')?.addEventListener("click", () => {
+        state.collapsed = true;
+        state.error = "";
+        state.liveMessage = "";
+        render();
+        root.querySelector('[data-action="edit-result"]')?.focus();
+      });
       root.querySelector('[data-action="skip"]')?.addEventListener("click", () => {
         markSkipped(question);
         state.error = "";
@@ -1340,8 +1647,49 @@
       }
     }
 
+    async function copyTextToClipboard(text) {
+      let clipboardError = null;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (error) {
+          clipboardError = error;
+        }
+      }
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.setAttribute("aria-hidden", "true");
+      Object.assign(textarea.style, {
+        position: "fixed",
+        top: "0",
+        left: "-9999px",
+        opacity: "0",
+        pointerEvents: "none"
+      });
+      let legacyError = null;
+      let copied = false;
+      try {
+        root.append(textarea);
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        copied = typeof document.execCommand === "function" && document.execCommand("copy");
+      } catch (error) {
+        legacyError = error;
+      } finally {
+        textarea.remove();
+      }
+      if (copied) return;
+
+      const error = legacyError ?? clipboardError;
+      throw new Error(error instanceof Error ? error.message : error ? String(error) : "宿主未开放剪贴板写入权限");
+    }
+
     async function submit() {
-      if (state.submitting || state.submitted) return;
+      if (state.submitting || state.collapsed) return;
       const current = currentQuestion();
       if (!validate(current) && current.required !== false && !state.answered.has(current.id)) {
         markAnswered(current);
@@ -1365,23 +1713,34 @@
         return;
       }
       if (!allValid()) return;
-      if (!window.openai?.sendFollowUpMessage) {
-        setError("当前宿主不支持将结果发送回对话。请在支持内嵌交互的 ChatGPT 或 Codex 宿主中重试。");
-        return;
-      }
-
       state.submitting = true;
       state.error = "";
       render();
       const submission = buildSubmission();
       const prompt = `PlanMode Pro 结构化提交：${JSON.stringify(submission)}`;
+      if (typeof window.openai?.sendFollowUpMessage !== "function") {
+        try {
+          await copyTextToClipboard(prompt);
+          state.lastSubmission = submission;
+          state.delivery = "copied";
+          state.collapsed = true;
+          state.submitting = false;
+          render();
+        } catch (error) {
+          state.submitting = false;
+          state.error = `当前宿主不支持直接发送，且复制到剪贴板失败：${error instanceof Error ? error.message : String(error)}。请允许剪贴板访问后重试。`;
+          render();
+        }
+        return;
+      }
       try {
         await window.openai.sendFollowUpMessage({
           title: "提交 PlanMode Pro 答案",
           prompt
         });
-        state.submission = submission;
-        state.submitted = true;
+        state.lastSubmission = submission;
+        state.delivery = "send-requested";
+        state.collapsed = true;
         state.submitting = false;
         render();
       } catch (error) {

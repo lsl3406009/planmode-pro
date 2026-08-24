@@ -21,7 +21,7 @@ Render a local, self-contained inline decision card. PlanMode Pro is a passive i
 2. Do not use recommendation badges or hidden defaults intended to steer the user.
 3. Question authors may make a question optional with `required: false` and may enable a free-text Other choice with `allowOther: true`.
 4. When the user needs explicit refusal paths such as “都不合适” or “证据不足”, the caller should include them as ordinary described choices. PlanMode Pro does not inject them automatically.
-5. Use stable question and choice IDs. Give every option, ranking item, matrix row/column, scale value, and allocation item a concise `description`. Render descriptions only through the circular `!` tooltip trigger immediately after the corresponding text. When a question has `description`, place the same trigger immediately after its prompt.
+5. Use stable question and choice IDs. Give every option, ranking item, matrix row/column, scale value, and allocation item a concise `description`. Render descriptions only through the circular `!` trigger immediately after the corresponding text. The trigger must be independently focusable and open a visible, closable inline explanation on click or tap; hover-capable hosts may also show their tooltip. When a question has `description`, place the same trigger immediately after its prompt.
 6. A gate contains 1-6 questions. The caller, not PlanMode Pro, decides how many belong together.
 
 ## Correlation metadata
@@ -49,11 +49,13 @@ Do not link to the generated file and do not fall back to an external app, ifram
 
 ## Submission
 
-The card submits one `planmode_pro_submission` through `window.openai.sendFollowUpMessage`. The follow-up contains only a short identification prefix and the structured submission; it carries no instruction to update a ledger, continue a flow, or render another card.
+Each explicit submit or retry action delivers one `planmode_pro_submission` through `window.openai.sendFollowUpMessage` when that host method exists. The follow-up contains only a short identification prefix and the structured submission; it carries no instruction to update a ledger, continue a flow, or render another card. Treat resolution of the host call as confirmation that the send UI was opened, not proof that the user confirmed its dialog.
+
+When the host does not expose `sendFollowUpMessage`, the same complete follow-up text is copied to the clipboard from the user's “我填好了” action. The completion strip must say that the content was copied and tell the user to paste it into the conversation. Do not silently treat a copied value as conversation input, and do not copy after an available send method rejects because the host may already have accepted the message.
 
 Treat the returned answers as ordinary user input in the current task. The caller owns all interpretation and any later invocation. For compatibility, understand existing submissions that contain schema 1.3 `round` metadata or use `planmode_pro_visual_submission`, but never generate those formats and never treat them as automatic invocation.
 
-A completed card is frozen and collapses to a compact completion strip.
+After the host send UI opens or a clipboard copy succeeds, the card collapses to a compact result strip without discarding its in-message state. The strip must provide both `查看 / 修改` and an explicit retry action (`再次发送` or `再次复制`). Reopening restores every answer for review or editing, and the user can collapse the card again without redelivery. If reopened answers differ from the last delivered snapshot, the result strip must visibly identify those changes as not yet redelivered.
 
 ## End-to-end acceptance
 
@@ -64,7 +66,10 @@ Pass acceptance in a fresh task only when all of these occur:
 - A schema 2.0 gate renders with required `gateId` and without `flowId` or `sequence`.
 - Optional `flowId` and `sequence` are echoed without controlling workflow.
 - Optional questions can be skipped and required questions block incomplete submission.
-- The card submits once, freezes, and returns only structured answers without requesting another card.
+- Every circular `!` trigger exposes its description by tap at mobile widths without changing the associated answer.
+- With host send support, the first submit action opens the send confirmation once, preserves all answers, and allows the user to reopen, modify, or explicitly retry after cancelling the host dialog.
+- Without host send support, “我填好了” copies the exact structured follow-up text once, preserves all answers, and allows the user to reopen, modify, or explicitly copy again if the clipboard is overwritten.
+- Reopening and re-collapsing never sends or copies by itself; only the explicit submit or retry action performs delivery.
 - The host does not automatically render a follow-up card after submission.
 - The flow never switches to an external runtime, hosted service, persistence layer, or textual pseudo-form.
 
@@ -72,7 +77,7 @@ Static rendering or standalone-browser tests do not prove host submission behavi
 
 ## Constraints
 
-- Gates never use `fetch`, XHR, WebSocket, remote images, fonts, scripts, services, storage, external runtimes, or model-context bridge calls. The only host write is the final `window.openai.sendFollowUpMessage` submission.
+- Gates never use `fetch`, XHR, WebSocket, remote images, fonts, scripts, services, storage, external runtimes, or model-context bridge calls. Host writes occur only from an explicit submit or retry action: use `window.openai.sendFollowUpMessage` when available, otherwise write the same follow-up text to the clipboard. Never repeat either write automatically.
 - One question is visible at a time; no full-screen mode and no internal vertical scrolling.
 - Target widths are 320-736px with light/dark host themes, keyboard access, touch targets, and reduced motion.
 - Single choice may advance immediately. Ranking must support whole-row drag plus explicit up/down buttons.

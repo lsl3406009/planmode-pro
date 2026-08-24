@@ -1,6 +1,6 @@
 {
   "name": "planmode-pro",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Render compact, caller-authored decision cards inline without owning decision strategy or workflow continuation.",
   "author": {
     "name": "PlanMode Pro contributors"

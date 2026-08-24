@@ -88,7 +88,11 @@ The effective ratio of each item is calculated as `itemValue / totalWeight`, whe
 - `flowId`, `sequence`, and `stage` are echoed only when supplied.
 - `answers` contains completed questions only.
 - `skippedQuestionIds` is included only when one or more optional questions were left unanswered or explicitly skipped.
-- The card sends only once, freezes after success, and does not persist a copy.
+- When `window.openai.sendFollowUpMessage` exists, each explicit submit or retry action invokes it once. Resolution means the host send UI opened; it does not prove that the user confirmed that UI.
+- When that host method is unavailable, each explicit submit or retry action copies the exact follow-up message once and tells the user to paste it into the conversation. Clipboard copy does not itself create conversation input.
+- After the send UI opens or a copy succeeds, the card collapses to a recoverable result strip while retaining answers in the visualization message. The user can reopen, edit, re-collapse without delivery, or explicitly retry delivery; changed but not redelivered answers are visibly identified.
+- An available send method that rejects remains an observable submission error; the card does not also copy because the host may already have accepted the message.
+- The card does not persist a copy in storage.
 - The follow-up message is `PlanMode Pro 结构化提交：<JSON>`. It contains no instruction to continue, update a ledger, or render another card.
 
 Consumers may understand existing schema 1.3 submissions and the legacy `planmode_pro_visual_submission` kind for conversation compatibility. New cards never generate them.

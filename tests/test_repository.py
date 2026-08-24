@@ -18,6 +18,7 @@ SKILL = PLUGIN / "skills" / "planmode-pro"
 RENDERER = SKILL / "scripts" / "render_plan_gate.py"
 FIXTURE = SKILL / "assets" / "six-type-fixture.json"
 TEMPLATE = SKILL / "assets" / "plan-gate-template.html"
+SCHEMA = SKILL / "references" / "schema.md"
 
 
 def load_renderer():
@@ -55,7 +56,7 @@ class RepositoryTests(unittest.TestCase):
 
         manifest = json.loads((PLUGIN / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "planmode-pro")
-        self.assertEqual(manifest["version"], "0.4.0")
+        self.assertEqual(manifest["version"], "0.4.1")
         self.assertEqual(manifest["interface"]["displayName"], "PlanMode Pro")
         self.assertNotIn("+codex.", manifest["version"])
         self.assertNotIn("mcpServers", manifest)
@@ -136,6 +137,14 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn('kind: "planmode_pro_submission"', template)
         self.assertNotIn("planmode_pro_visual_submission", template)
         self.assertIn("window.openai.sendFollowUpMessage", template)
+        self.assertIn("copyTextToClipboard", template)
+        self.assertIn("navigator.clipboard.writeText", template)
+        self.assertIn('document.execCommand("copy")', template)
+        self.assertIn('data-action="edit-result"', template)
+        self.assertIn('data-action="redeliver"', template)
+        self.assertIn('data-action="collapse-result"', template)
+        self.assertIn("state.lastSubmission", template)
+        self.assertNotIn("state.submitted", template)
         self.assertEqual(template.count("refreshCompletionControls(question);"), 2)
         self.assertIn("PlanMode Pro 结构化提交", template)
         self.assertNotIn("自动生成下一轮", template)
@@ -149,9 +158,14 @@ class RepositoryTests(unittest.TestCase):
     def test_explicit_only_passive_invocation(self) -> None:
         instructions = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         agent_metadata = (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
+        schema = SCHEMA.read_text(encoding="utf-8")
         self.assertIn("Invoke only when the user or the current task explicitly requests PlanMode Pro", instructions)
         self.assertIn("Never invoke implicitly", instructions)
         self.assertIn("does not own decision timing", instructions)
+        self.assertIn("without discarding its in-message state", instructions)
+        self.assertIn("再次复制", instructions)
+        self.assertIn("recoverable result strip", schema)
+        self.assertNotIn("freezes after", schema)
         self.assertIn("allow_implicit_invocation: false", agent_metadata)
         self.assertNotIn("Invoke automatically only when unresolved choices can materially change", instructions)
         self.assertIn("planmode_pro_visual_submission", instructions)
