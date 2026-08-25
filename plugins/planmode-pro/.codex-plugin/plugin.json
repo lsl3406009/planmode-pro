@@ -1,22 +1,23 @@
 {
   "name": "planmode-pro",
-  "version": "0.4.1",
-  "description": "Render compact, caller-authored decision cards inline without owning decision strategy or workflow continuation.",
+  "version": "0.5.0",
+  "description": "Render compact, caller-authored advisory decision cards with six question types and bounded-session continuation.",
   "author": {
     "name": "PlanMode Pro contributors"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "PlanMode Pro",
-    "shortDescription": "Passive inline decision cards with six validated question types.",
-    "longDescription": "Renders explicitly requested, caller-authored decision cards and returns structured answers without automatic triggering, recommendations, continuation, external services, or storage.",
+    "shortDescription": "Advisory decision cards for bounded planning sessions.",
+    "longDescription": "Renders caller-authored decision cards with explicit option rationale, tradeoffs, non-binding recommendations, six validated question types, and bounded-session continuation without hidden defaults, external services, or storage.",
     "developerName": "PlanMode Pro",
     "category": "Productivity",
     "capabilities": [
-      "Explicitly invoked inline decision gates",
+      "Explicitly authorized bounded decision sessions",
+      "Visible, non-binding advisor recommendations",
       "Six validated question types",
       "Offline, no-service rendering"
     ],
-    "defaultPrompt": "Use PlanMode Pro to render an already-framed decision gate."
+    "defaultPrompt": "Use PlanMode Pro to start a bounded advisory decision session for the already-framed planning scope."
   }
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "flowId": "planmode-pro-acceptance",
   "sequence": 1,
   "gateId": "planmode-pro-six-type-demo",
@@ -13,10 +13,18 @@
       "description": "请选择一个主要方向。",
       "allowOther": true,
       "otherDescription": "填写未列出的首版核心体验方向。",
+      "otherRationale": "固定选项可能遗漏一个真正主导首版价值的方向。",
+      "otherTradeoffs": "能纠正选项集盲区，但需要调用方额外解释和重新比较。",
+      "advice": {
+        "recommendation": { "type": "single_choice", "optionId": "native" },
+        "rationale": "题卡首先要自然融入对话，信息密度和开发速度才有稳定的体验载体。",
+        "reconsiderWhen": "如果宿主集成无法提供足够一致的内嵌体验，再改选实现速度并缩小范围。",
+        "confidence": "high"
+      },
       "options": [
-        { "id": "native", "label": "ChatGPT 原生感", "description": "界面、节奏和反馈尽量融入对话。" },
-        { "id": "density", "label": "信息密度", "description": "尽量在一张卡中呈现更多内容。" },
-        { "id": "speed", "label": "实现速度", "description": "优先缩短首轮开发和验证时间。" }
+        { "id": "native", "label": "ChatGPT 原生感", "description": "界面、节奏和反馈尽量融入对话。", "rationale": "内嵌题卡只有像会话的一部分，才不会打断策划节奏。", "tradeoffs": "使用体验最连贯，但需要更多宿主适配和交互细节验证。" },
+        { "id": "density", "label": "信息密度", "description": "尽量在一张卡中呈现更多内容。", "rationale": "复杂决策可能因往返过多而降低沟通效率。", "tradeoffs": "减少翻页和重复说明，但窄屏阅读压力与认知负担更高。" },
+        { "id": "speed", "label": "实现速度", "description": "优先缩短首轮开发和验证时间。", "rationale": "早期不确定性可能需要更快得到可运行反馈。", "tradeoffs": "可以更早实测，但会推迟体验打磨和部分可访问性工作。" }
       ]
     },
     {
@@ -28,12 +36,20 @@
       "maxSelections": 4,
       "allowOther": true,
       "otherDescription": "补充一项未列出的首版质量标准。",
+      "otherRationale": "特定宿主或使用场景可能带来通用清单没有覆盖的阻塞标准。",
+      "otherTradeoffs": "能暴露真实缺口，但新增标准会扩大首版验收范围。",
+      "advice": {
+        "recommendation": { "type": "multi_choice", "optionIds": ["keyboard", "mobile", "themes", "screen-reader"] },
+        "rationale": "这四项共同覆盖输入、窄屏、主题和语义可访问性，是内嵌题卡的基本可用边界。",
+        "reconsiderWhen": "若目标宿主明确不支持某类输入或辅助技术，可将对应项降为后续兼容验证。",
+        "confidence": "high"
+      },
       "options": [
-        { "id": "keyboard", "label": "完整键盘操作", "description": "所有核心流程无需鼠标即可完成。" },
-        { "id": "mobile", "label": "320px 窄屏可用", "description": "最窄目标宽度下不裁切、不重叠。" },
-        { "id": "themes", "label": "亮暗主题一致", "description": "跟随 ChatGPT 主题变量并保持可读对比度。" },
-        { "id": "screen-reader", "label": "屏幕阅读器标签", "description": "控件名称、状态和说明可被辅助技术读取。" },
-        { "id": "motion", "label": "减少动态效果支持", "description": "尊重系统减少动画偏好并保留功能。" }
+        { "id": "keyboard", "label": "完整键盘操作", "description": "所有核心流程无需鼠标即可完成。", "rationale": "决策题卡必须覆盖不能或不便使用指针设备的用户。", "tradeoffs": "提高可访问性和效率，但增加焦点顺序与快捷键回归成本。" },
+        { "id": "mobile", "label": "320px 窄屏可用", "description": "最窄目标宽度下不裁切、不重叠。", "rationale": "同一题卡需要在手机宽度维持完整决策能力。", "tradeoffs": "覆盖更多设备，但会限制横向密度并增加响应式分支。" },
+        { "id": "themes", "label": "亮暗主题一致", "description": "跟随 ChatGPT 主题变量并保持可读对比度。", "rationale": "题卡嵌入不同宿主主题时不能出现局部失读。", "tradeoffs": "视觉一致性更强，但需验证颜色混合和对比度的双主题表现。" },
+        { "id": "screen-reader", "label": "屏幕阅读器标签", "description": "控件名称、状态和说明可被辅助技术读取。", "rationale": "视觉标签和图标不足以覆盖非视觉操作。", "tradeoffs": "语义更完整，但动态重绘和复杂题型需要更细致的 ARIA 维护。" },
+        { "id": "motion", "label": "减少动态效果支持", "description": "尊重系统减少动画偏好并保留功能。", "rationale": "排序动画可能给部分用户造成不适或干扰。", "tradeoffs": "降低不适风险，但需要维护动画与无动画两种反馈路径。" }
       ]
     },
     {
@@ -41,11 +57,17 @@
       "type": "ranking",
       "prompt": "请按实现优先级排序。",
       "description": "拖动整行，或使用上下移动按钮。",
+      "advice": {
+        "recommendation": { "type": "ranking", "itemIds": ["interaction", "submission", "responsive", "packaging"] },
+        "rationale": "先保证题型正确和答案可回传，再扩展设备覆盖，最后固化分发结构，能让每一步都有可验证产物。",
+        "reconsiderWhen": "如果发布渠道先于交互验证成为明确阻塞，应将技能插件封装提前。",
+        "confidence": "high"
+      },
       "items": [
-        { "id": "interaction", "label": "题型交互正确性", "description": "保证六种题型的输入、状态与校验逻辑准确。" },
-        { "id": "submission", "label": "结构化答案回传", "description": "提交完整、稳定且可由当前对话继续处理的数据。" },
-        { "id": "responsive", "label": "响应式与触控", "description": "兼顾 320–736px 布局、触控目标和拖动体验。" },
-        { "id": "packaging", "label": "技能插件封装", "description": "将已验证实现固化为可复用的独立技能插件。" }
+        { "id": "interaction", "label": "题型交互正确性", "description": "保证六种题型的输入、状态与校验逻辑准确。", "rationale": "错误的输入状态会直接让后续提交和解释失去可信度。", "tradeoffs": "最先降低核心风险，但短期看不到完整分发成果。" },
+        { "id": "submission", "label": "结构化答案回传", "description": "提交完整、稳定且可由当前对话继续处理的数据。", "rationale": "题卡价值依赖答案能可靠回到上层工作流。", "tradeoffs": "建立端到端闭环，但受宿主发送能力影响，需要兼容剪贴板路径。" },
+        { "id": "responsive", "label": "响应式与触控", "description": "兼顾 320–736px 布局、触控目标和拖动体验。", "rationale": "同一决策流程必须在主要目标宽度保持可操作。", "tradeoffs": "扩大可用范围，但增加布局与手势验证成本。" },
+        { "id": "packaging", "label": "技能插件封装", "description": "将已验证实现固化为可复用的独立技能插件。", "rationale": "稳定分发和升级需要清晰的插件边界。", "tradeoffs": "提高复用与安装一致性，但过早封装会固化尚未验证的接口。" }
       ]
     },
     {
@@ -53,15 +75,21 @@
       "type": "matrix_choice",
       "prompt": "为各平台选择首版支持级别。",
       "description": "每一行都需要选择一项。",
+      "advice": {
+        "recommendation": { "type": "matrix_choice", "selections": { "web": "verify", "desktop": "compatible", "mobile": "compatible" } },
+        "rationale": "在主验收平台完成真实闭环，同时要求桌面和移动端保持代码级兼容，可以控制首版实测成本。",
+        "reconsiderWhen": "某一非主平台成为主要使用入口或暴露宿主差异时，将其提升为真实验收。",
+        "confidence": "medium"
+      },
       "rows": [
-        { "id": "web", "label": "ChatGPT Web", "description": "首版主验收平台，可直接验证消息内嵌效果。" },
-        { "id": "desktop", "label": "ChatGPT 桌面端", "description": "桌面客户端内保持响应式兼容。" },
-        { "id": "mobile", "label": "ChatGPT 移动端", "description": "手机端保持可读与可操作，不作为首版阻塞项。" }
+        { "id": "web", "label": "ChatGPT Web", "description": "首版主验收平台，可直接验证消息内嵌效果。", "rationale": "它提供最直接且可重复的宿主行为观察入口。", "tradeoffs": "验证覆盖最完整，但不能代表桌面和移动宿主的全部差异。" },
+        { "id": "desktop", "label": "ChatGPT 桌面端", "description": "桌面客户端内保持响应式兼容。", "rationale": "实际策划工作可能长期发生在桌面客户端。", "tradeoffs": "保障主要生产场景，但完整实测会扩大宿主矩阵。" },
+        { "id": "mobile", "label": "ChatGPT 移动端", "description": "手机端保持可读与可操作，不作为首版阻塞项。", "rationale": "移动端是窄屏和触控约束最强的使用环境。", "tradeoffs": "能提前暴露响应式问题，但真实设备验收成本最高。" }
       ],
       "columns": [
-        { "id": "verify", "label": "真实验收", "description": "必须在目标平台完成端到端实测。" },
-        { "id": "compatible", "label": "响应式兼容", "description": "代码和布局需兼容，但首版可不做完整实测。" },
-        { "id": "later", "label": "后续处理", "description": "明确留到后续版本再实现或验证。" }
+        { "id": "verify", "label": "真实验收", "description": "必须在目标平台完成端到端实测。", "rationale": "高风险宿主差异不能仅由静态代码推断。", "tradeoffs": "证据最强，但需要更多环境、时间和人工操作。" },
+        { "id": "compatible", "label": "响应式兼容", "description": "代码和布局需兼容，但首版可不做完整实测。", "rationale": "部分平台可以先保持设计兼容而不阻塞首版。", "tradeoffs": "控制测试成本，但仍保留未被真实宿主验证的风险。" },
+        { "id": "later", "label": "后续处理", "description": "明确留到后续版本再实现或验证。", "rationale": "低优先级平台可能不值得占用当前发布资源。", "tradeoffs": "最节省首版成本，但对应用户暂时无法获得可靠支持。" }
       ]
     },
     {
@@ -70,12 +98,18 @@
       "required": false,
       "prompt": "你对这条零托管成本路线的信心有多高？",
       "description": "选择最符合当前判断的一档。",
+      "advice": {
+        "recommendation": { "type": "scale_choice", "valueId": "4" },
+        "rationale": "现有实现已覆盖核心交互与离线边界，但仍需要真实宿主提交和跨端观察才能达到最高置信度。",
+        "reconsiderWhen": "真实宿主发送或移动端验证出现不一致时下调；全部端到端检查通过时上调。",
+        "confidence": "medium"
+      },
       "values": [
-        { "id": "1", "label": "1", "description": "证据不足，需要重新评估路线。" },
-        { "id": "2", "label": "2", "description": "仍有较大疑虑，需要补充关键验证。" },
-        { "id": "3", "label": "3", "description": "方向基本可行，但需要继续实测。" },
-        { "id": "4", "label": "4", "description": "大部分证据充分，可以进入固化阶段。" },
-        { "id": "5", "label": "5", "description": "证据充分，可以直接采用这条路线。" }
+        { "id": "1", "label": "1", "description": "证据不足，需要重新评估路线。", "rationale": "保留路线可能从根本上不成立的表达。", "tradeoffs": "能及时止损，但会推迟现有实现并触发重新选型。" },
+        { "id": "2", "label": "2", "description": "仍有较大疑虑，需要补充关键验证。", "rationale": "适合已经看到方向但仍缺少阻塞证据的状态。", "tradeoffs": "允许继续调查，但暂时不能进入固化和发布。" },
+        { "id": "3", "label": "3", "description": "方向基本可行，但需要继续实测。", "rationale": "表示概念和局部实现成立、端到端证据仍不完整。", "tradeoffs": "可以继续投入，但需要保留明显验证预算。" },
+        { "id": "4", "label": "4", "description": "大部分证据充分，可以进入固化阶段。", "rationale": "适合主要风险已验证、仅剩有限宿主差异的状态。", "tradeoffs": "能推进发布准备，但仍不能把未测平台写成已验证。" },
+        { "id": "5", "label": "5", "description": "证据充分，可以直接采用这条路线。", "rationale": "为完成全部关键验证后的确定结论保留最高档。", "tradeoffs": "决策最明确，但只有完整证据才能负责任地选择。" }
       ],
       "defaultValueId": "3"
     },
@@ -87,11 +121,17 @@
       "min": 0,
       "max": 10,
       "step": 1,
+      "advice": {
+        "recommendation": { "type": "allocation", "values": { "ux": 4, "correctness": 3, "accessibility": 2, "skill": 1 } },
+        "rationale": "首版先保证交互自然和题型正确，再投入响应式可访问性与封装，符合从体验闭环到分发固化的依赖顺序。",
+        "reconsiderWhen": "若目标用户的辅助技术需求或多端覆盖成为发布硬门槛，应提高可访问性权重。",
+        "confidence": "medium"
+      },
       "items": [
-        { "id": "ux", "label": "交互与原生感", "description": "题卡外观、操作节奏和反馈与 ChatGPT 保持一致。", "defaultValue": 4 },
-        { "id": "correctness", "label": "题型与校验", "description": "六类答案结构、必填规则和边界判断保持正确。", "defaultValue": 3 },
-        { "id": "accessibility", "label": "响应式与无障碍", "description": "覆盖窄屏、键盘、触控、主题和辅助技术。", "defaultValue": 2 },
-        { "id": "skill", "label": "技能封装与复用", "description": "维护 schema、渲染模板和插件安装链路。", "defaultValue": 1 }
+        { "id": "ux", "label": "交互与原生感", "description": "题卡外观、操作节奏和反馈与 ChatGPT 保持一致。", "rationale": "用户首先感知的是题卡是否顺畅融入当前对话。", "tradeoffs": "提高采用意愿，但会消耗更多视觉与微交互打磨资源。", "defaultValue": 4 },
+        { "id": "correctness", "label": "题型与校验", "description": "六类答案结构、必填规则和边界判断保持正确。", "rationale": "错误答案结构会破坏所有上层决策解释。", "tradeoffs": "保障核心可信度，但边界测试投入对视觉进展不明显。", "defaultValue": 3 },
+        { "id": "accessibility", "label": "响应式与无障碍", "description": "覆盖窄屏、键盘、触控、主题和辅助技术。", "rationale": "同一功能需要覆盖不同设备和操作能力。", "tradeoffs": "扩大真实可用人群，但显著增加验证矩阵。", "defaultValue": 2 },
+        { "id": "skill", "label": "技能封装与复用", "description": "维护 schema、渲染模板和插件安装链路。", "rationale": "可持续使用依赖清晰的版本和分发边界。", "tradeoffs": "降低后续维护成本，但过早投入会挤占核心体验验证。", "defaultValue": 1 }
       ]
     }
   ]

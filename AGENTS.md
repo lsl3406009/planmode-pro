@@ -8,12 +8,14 @@
 
 ## Product boundaries
 
-- Render cards in any collaboration mode only when PlanMode Pro is explicitly requested for an already-framed gate.
-- Never invoke implicitly, select decision timing, generate decision strategy, recommend an answer, maintain a decision ledger, or continue into another card automatically.
-- Keep `gateId` as required submission identity. Treat optional `flowId` and `sequence` as non-controlling correlation metadata; do not support `round`.
+- Start cards in any collaboration mode only from an explicit one-card request or an explicitly authorized bounded decision session. An active session may continue with one later mature card per assistant turn inside the same scope without repeating the skill name.
+- Never start from an unresolved decision alone, select decision timing, generate decision strategy, fabricate advice, maintain a decision ledger, or treat a submission as automatic continuation.
+- Render caller-authored, non-binding recommendations separately from answer controls. Never preselect, highlight, or submit an answer because it was recommended.
+- Keep `gateId` as required submission identity. Treat optional `flowId` and `sequence` as non-controlling correlation metadata that cannot authorize or continue a session; do not support `round`.
+- New cards use schema 2.1 structured option explanations and per-question advice. Continue rendering legacy schema 2.0 cards without silently inventing missing advice.
 - Use inline cards plus `window.openai.sendFollowUpMessage`; do not claim native `request_user_input` behavior.
 - Do not add MCP, Apps SDK, desktop runtimes, hosted services, network requests, remote assets, or persistence.
-- Generate only `planmode_pro_submission`. Accept `planmode_pro_visual_submission` solely for existing-card compatibility.
+- Generate only `planmode_pro_submission`. Advice remains display metadata and is not copied into answers. Accept `planmode_pro_visual_submission` solely for existing-card compatibility.
 
 ## Validation
 

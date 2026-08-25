@@ -351,6 +351,76 @@
     line-height: 1.45;
   }
 
+  #pmv-six-type-demo .pmv-info-sections {
+    display: grid;
+    gap: 7px;
+    margin-top: 4px;
+  }
+
+  #pmv-six-type-demo .pmv-info-section-label {
+    margin: 0 0 1px;
+    color: var(--foreground);
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+
+  #pmv-six-type-demo .pmv-advice {
+    display: grid;
+    gap: 5px;
+    padding: 8px 9px;
+    border: 1px solid color-mix(in srgb, var(--primary) 38%, var(--border));
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--primary) 8%, var(--pmv-surface));
+  }
+
+  #pmv-six-type-demo .pmv-advice-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #pmv-six-type-demo .pmv-advice-kicker,
+  #pmv-six-type-demo .pmv-advice-answer,
+  #pmv-six-type-demo .pmv-advice-detail {
+    margin: 0;
+  }
+
+  #pmv-six-type-demo .pmv-advice-kicker {
+    color: var(--primary);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+
+  #pmv-six-type-demo .pmv-advice-confidence {
+    flex: 0 0 auto;
+    padding: 1px 7px;
+    border: 1px solid color-mix(in srgb, var(--primary) 34%, var(--border));
+    border-radius: 999px;
+    color: var(--muted-foreground);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  #pmv-six-type-demo .pmv-advice-answer {
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.42;
+  }
+
+  #pmv-six-type-demo .pmv-advice-detail {
+    color: var(--muted-foreground);
+    font-size: 11px;
+    line-height: 1.42;
+  }
+
+  #pmv-six-type-demo .pmv-advice-detail strong {
+    color: var(--foreground);
+    font-weight: 650;
+  }
+
   #pmv-six-type-demo .pmv-info-close {
     min-width: 44px;
     min-height: 44px;
@@ -791,6 +861,11 @@
       grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important;
     }
 
+    #pmv-six-type-demo .pmv-advice-header {
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
     #pmv-six-type-demo .pmv-scale-options .pmv-option-with-info {
       display: grid;
       grid-template-columns: minmax(44px, 1fr) 44px;
@@ -914,18 +989,33 @@
       return gate.questions[state.currentIndex];
     }
 
-    function renderInfoTrigger(key, label, description, className = "") {
+    function explanationText(item) {
+      return [
+        `含义：${item.description}`,
+        item.rationale ? `为何纳入：${item.rationale}` : "",
+        item.tradeoffs ? `收益与代价：${item.tradeoffs}` : ""
+      ].filter(Boolean).join(" ");
+    }
+
+    function renderInfoTrigger(key, label, description, className = "", rationale = "", tradeoffs = "") {
       const expanded = state.info?.key === key;
-      return `<button type="button" class="pmv-info-trigger ${className}" data-info-key="${escapeHtml(key)}" data-info-label="${escapeHtml(label)}" data-info-description="${escapeHtml(description)}" data-tooltip="${escapeHtml(description)}" aria-label="查看“${escapeHtml(label)}”的说明" aria-expanded="${expanded}" aria-controls="pmv-info-panel"><span class="pmv-info-indicator" aria-hidden="true">!</span></button>`;
+      return `<button type="button" class="pmv-info-trigger ${className}" data-info-key="${escapeHtml(key)}" data-info-label="${escapeHtml(label)}" data-info-description="${escapeHtml(description)}" data-info-rationale="${escapeHtml(rationale)}" data-info-tradeoffs="${escapeHtml(tradeoffs)}" data-tooltip="${escapeHtml(description)}" aria-label="查看“${escapeHtml(label)}”的说明" aria-expanded="${expanded}" aria-controls="pmv-info-panel"><span class="pmv-info-indicator" aria-hidden="true">!</span></button>`;
     }
 
     function renderInfoPanel() {
       if (!state.info) return "";
+      const structured = Boolean(state.info.rationale || state.info.tradeoffs);
       return `
         <aside class="pmv-info-panel" id="pmv-info-panel" role="note" aria-labelledby="pmv-info-title" aria-describedby="pmv-info-copy">
           <div>
             <p class="pmv-info-title" id="pmv-info-title">${escapeHtml(state.info.label)}</p>
-            <p class="pmv-info-copy" id="pmv-info-copy">${escapeHtml(state.info.description)}</p>
+            ${structured ? `
+              <div class="pmv-info-sections" id="pmv-info-copy">
+                <div><p class="pmv-info-section-label">含义</p><p class="pmv-info-copy">${escapeHtml(state.info.description)}</p></div>
+                <div><p class="pmv-info-section-label">为何纳入</p><p class="pmv-info-copy">${escapeHtml(state.info.rationale)}</p></div>
+                <div><p class="pmv-info-section-label">收益与代价</p><p class="pmv-info-copy">${escapeHtml(state.info.tradeoffs)}</p></div>
+              </div>`
+              : `<p class="pmv-info-copy" id="pmv-info-copy">${escapeHtml(state.info.description)}</p>`}
           </div>
           <button class="pmv-info-close" type="button" data-action="close-info">关闭</button>
         </aside>`;
@@ -951,6 +1041,8 @@
             key,
             label: button.dataset.infoLabel,
             description: button.dataset.infoDescription,
+            rationale: button.dataset.infoRationale,
+            tradeoffs: button.dataset.infoTradeoffs,
             questionId: currentQuestion().id
           };
           render();
@@ -1067,17 +1159,23 @@
         ? { type: question.type, optionIds: [], otherText: "" }
         : { type: question.type, optionId: "", otherText: "" });
       const selected = multiple ? answer.optionIds : [answer.optionId];
-      const options = [...question.options, ...(question.allowOther ? [{ id: "__other__", label: "其他", description: question.otherDescription }] : [])];
+      const options = [...question.options, ...(question.allowOther ? [{
+        id: "__other__",
+        label: "其他",
+        description: question.otherDescription,
+        rationale: question.otherRationale,
+        tradeoffs: question.otherTradeoffs
+      }] : [])];
       return `
         <fieldset class="pmv-choice-stack">
           <legend>${escapeHtml(question.prompt)}</legend>
           ${options.map((option, index) => `
             <div class="pmv-choice-row ${selected.includes(option.id) ? "pmv-selected" : ""}">
-              <button type="button" class="pmv-choice-control" data-choice-id="${escapeHtml(option.id)}" aria-label="${escapeHtml(option.label)}。说明：${escapeHtml(option.description)}" aria-pressed="${selected.includes(option.id)}">
+              <button type="button" class="pmv-choice-control" data-choice-id="${escapeHtml(option.id)}" aria-label="${escapeHtml(option.label)}。${escapeHtml(explanationText(option))}" aria-pressed="${selected.includes(option.id)}">
                 <span class="pmv-node ${multiple ? "pmv-multi" : ""} ${selected.includes(option.id) ? "pmv-active" : ""}" aria-hidden="true">${selected.includes(option.id) && multiple ? "✓" : option.id === "__other__" ? "✎" : index + 1}</span>
                 <span class="pmv-surface"><span class="pmv-option-copy">${escapeHtml(option.label)}</span></span>
               </button>
-              ${renderInfoTrigger(`${question.id}:option:${option.id}`, option.label, option.description, "pmv-choice-info")}
+              ${renderInfoTrigger(`${question.id}:option:${option.id}`, option.label, option.description, "pmv-choice-info", option.rationale, option.tradeoffs)}
             </div>`).join("")}
           ${selected.includes("__other__") ? `
             <textarea class="pmv-other-input" id="${question.id}-other" rows="2" aria-label="其他内容" placeholder="写一个更合适的选项">${escapeHtml(answer.otherText ?? "")}</textarea>
@@ -1094,11 +1192,11 @@
             ${answer.itemIds.map((id, index) => {
               const item = itemById(question, id);
               return `
-                <div class="pmv-ranking-row" data-rank-id="${escapeHtml(id)}" data-rank-drag="${escapeHtml(id)}" role="listitem" aria-label="第 ${index + 1} 位：${escapeHtml(item.label)}。说明：${escapeHtml(item.description)} 可拖动调整。">
+                <div class="pmv-ranking-row" data-rank-id="${escapeHtml(id)}" data-rank-drag="${escapeHtml(id)}" role="listitem" aria-label="第 ${index + 1} 位：${escapeHtml(item.label)}。${escapeHtml(explanationText(item))} 可拖动调整。">
                   <span class="pmv-node pmv-rank-number" aria-hidden="true">${index + 1}</span>
                   <span class="pmv-surface">
                     <span class="pmv-option-label"><span class="pmv-option-copy">${escapeHtml(item.label)}</span></span>
-                    ${renderInfoTrigger(`${question.id}:item:${item.id}`, item.label, item.description)}
+                    ${renderInfoTrigger(`${question.id}:item:${item.id}`, item.label, item.description, "", item.rationale, item.tradeoffs)}
                     <span class="pmv-ranking-actions">
                       <button class="pmv-icon-action" type="button" data-rank-move="up" data-rank-id="${escapeHtml(id)}" ${index === 0 ? "disabled" : ""} aria-label="上移 ${escapeHtml(item.label)}">↑</button>
                       <button class="pmv-icon-action" type="button" data-rank-move="down" data-rank-id="${escapeHtml(id)}" ${index === answer.itemIds.length - 1 ? "disabled" : ""} aria-label="下移 ${escapeHtml(item.label)}">↓</button>
@@ -1120,9 +1218,9 @@
             <div class="pmv-matrix-row">
               <span class="pmv-node ${answer.selections[row.id] ? "pmv-active" : ""}" aria-hidden="true">${rowIndex + 1}</span>
               <div class="pmv-matrix-surface">
-                <div class="pmv-label-with-info"><span class="pmv-option-copy">${escapeHtml(row.label)}</span>${renderInfoTrigger(`${question.id}:row:${row.id}`, row.label, row.description)}</div>
-                <div class="pmv-matrix-options" role="radiogroup" aria-label="${escapeHtml(row.label)}。说明：${escapeHtml(row.description)}" style="grid-template-columns:repeat(${question.columns.length},minmax(0,1fr))">
-                  ${question.columns.map((column) => `<div class="pmv-option-with-info"><button type="button" class="pmv-matrix-option ${answer.selections[row.id] === column.id ? "pmv-selected" : ""}" data-matrix-row="${escapeHtml(row.id)}" data-matrix-column="${escapeHtml(column.id)}" role="radio" aria-label="${escapeHtml(column.label)}。说明：${escapeHtml(column.description)}" aria-checked="${answer.selections[row.id] === column.id}"><span>${escapeHtml(column.label)}</span></button>${renderInfoTrigger(`${question.id}:column:${row.id}:${column.id}`, column.label, column.description)}</div>`).join("")}
+                <div class="pmv-label-with-info"><span class="pmv-option-copy">${escapeHtml(row.label)}</span>${renderInfoTrigger(`${question.id}:row:${row.id}`, row.label, row.description, "", row.rationale, row.tradeoffs)}</div>
+                <div class="pmv-matrix-options" role="radiogroup" aria-label="${escapeHtml(row.label)}。${escapeHtml(explanationText(row))}" style="grid-template-columns:repeat(${question.columns.length},minmax(0,1fr))">
+                  ${question.columns.map((column) => `<div class="pmv-option-with-info"><button type="button" class="pmv-matrix-option ${answer.selections[row.id] === column.id ? "pmv-selected" : ""}" data-matrix-row="${escapeHtml(row.id)}" data-matrix-column="${escapeHtml(column.id)}" role="radio" aria-label="${escapeHtml(column.label)}。${escapeHtml(explanationText(column))}" aria-checked="${answer.selections[row.id] === column.id}"><span>${escapeHtml(column.label)}</span></button>${renderInfoTrigger(`${question.id}:column:${row.id}:${column.id}`, column.label, column.description, "", column.rationale, column.tradeoffs)}</div>`).join("")}
                 </div>
               </div>
             </div>`).join("")}
@@ -1137,8 +1235,8 @@
           <div class="pmv-scale-options" role="radiogroup" aria-label="${escapeHtml(question.prompt)}" style="grid-template-columns:repeat(${question.values.length},minmax(0,1fr))">
             ${question.values.map((value) => `
               <div class="pmv-option-with-info">
-                <button type="button" class="pmv-scale-option ${answer.valueId === value.id ? "pmv-selected" : ""}" data-scale-id="${escapeHtml(value.id)}" role="radio" aria-label="${escapeHtml(value.label)}。说明：${escapeHtml(value.description)}" aria-checked="${answer.valueId === value.id}"><span class="pmv-scale-number">${escapeHtml(value.label)}</span></button>
-                ${renderInfoTrigger(`${question.id}:value:${value.id}`, value.label, value.description)}
+                <button type="button" class="pmv-scale-option ${answer.valueId === value.id ? "pmv-selected" : ""}" data-scale-id="${escapeHtml(value.id)}" role="radio" aria-label="${escapeHtml(value.label)}。${escapeHtml(explanationText(value))}" aria-checked="${answer.valueId === value.id}"><span class="pmv-scale-number">${escapeHtml(value.label)}</span></button>
+                ${renderInfoTrigger(`${question.id}:value:${value.id}`, value.label, value.description, "", value.rationale, value.tradeoffs)}
               </div>`).join("")}
           </div>
         </fieldset>`;
@@ -1155,10 +1253,10 @@
           </div>
           ${question.items.map((item) => `
             <div class="pmv-allocation-row">
-              <div class="pmv-allocation-label"><span class="pmv-allocation-name"><label for="${question.id}-${item.id}-range">${escapeHtml(item.label)}</label>${renderInfoTrigger(`${question.id}:allocation:${item.id}`, item.label, item.description)}</span><output class="pmv-allocation-output" id="${question.id}-${item.id}-output">${answer.values[item.id]} · ${formatRatio(ratios[item.id])}</output></div>
+              <div class="pmv-allocation-label"><span class="pmv-allocation-name"><label for="${question.id}-${item.id}-range">${escapeHtml(item.label)}</label>${renderInfoTrigger(`${question.id}:allocation:${item.id}`, item.label, item.description, "", item.rationale, item.tradeoffs)}</span><output class="pmv-allocation-output" id="${question.id}-${item.id}-output">${answer.values[item.id]} · ${formatRatio(ratios[item.id])}</output></div>
               <div class="pmv-allocation-control">
-                <input id="${question.id}-${item.id}-range" data-allocation-id="${escapeHtml(item.id)}" data-allocation-kind="range" type="range" min="${question.min}" max="${question.max}" step="${question.step}" value="${answer.values[item.id]}" aria-label="${escapeHtml(item.label)}权值。说明：${escapeHtml(item.description)}">
-                <input class="pmv-number-input" id="${question.id}-${item.id}-number" data-allocation-id="${escapeHtml(item.id)}" data-allocation-kind="number" type="number" inputmode="decimal" min="${question.min}" max="${question.max}" step="${question.step}" value="${answer.values[item.id]}" aria-label="${escapeHtml(item.label)}权值。说明：${escapeHtml(item.description)}">
+                <input id="${question.id}-${item.id}-range" data-allocation-id="${escapeHtml(item.id)}" data-allocation-kind="range" type="range" min="${question.min}" max="${question.max}" step="${question.step}" value="${answer.values[item.id]}" aria-label="${escapeHtml(item.label)}权值。${escapeHtml(explanationText(item))}">
+                <input class="pmv-number-input" id="${question.id}-${item.id}-number" data-allocation-id="${escapeHtml(item.id)}" data-allocation-kind="number" type="number" inputmode="decimal" min="${question.min}" max="${question.max}" step="${question.step}" value="${answer.values[item.id]}" aria-label="${escapeHtml(item.label)}权值。${escapeHtml(explanationText(item))}">
               </div>
             </div>`).join("")}
         </fieldset>`;
@@ -1174,13 +1272,13 @@
       return '<p class="text-destructive" role="alert">不支持的题型。</p>';
     }
 
-    function answerSummary(question) {
-      const answer = state.answers[question.id];
+    function formatAnswer(question, answer) {
+      if (!answer) return "暂不推荐具体答案";
       if (question.type === "single_choice") {
-        return answer.optionId === "__other__" ? answer.otherText.trim() : optionById(question, answer.optionId).label;
+        return answer.optionId === "__other__" ? `其他：${answer.otherText.trim()}` : optionById(question, answer.optionId)?.label ?? answer.optionId;
       }
       if (question.type === "multi_choice") {
-        return answer.optionIds.map((id) => id === "__other__" ? answer.otherText.trim() : optionById(question, id).label).join("、");
+        return answer.optionIds.map((id) => id === "__other__" ? `其他：${answer.otherText.trim()}` : optionById(question, id)?.label ?? id).join("、");
       }
       if (question.type === "ranking") return answer.itemIds.map((id, index) => `${index + 1}. ${itemById(question, id).label}`).join("；");
       if (question.type === "matrix_choice") {
@@ -1191,10 +1289,35 @@
       }
       if (question.type === "scale_choice") return question.values.find((value) => value.id === answer.valueId)?.label ?? answer.valueId;
       if (question.type === "allocation") {
-        const { totalWeight, ratios } = allocationSnapshot(question);
+        const totalWeight = question.items.reduce((sum, item) => sum + Number(answer.values[item.id] ?? 0), 0);
+        const ratios = Object.fromEntries(question.items.map((item) => [item.id, totalWeight > 0 ? Number(answer.values[item.id] ?? 0) / totalWeight : 0]));
         return question.items.map((item) => `${item.label}：权值 ${answer.values[item.id]}，比例 ${formatRatio(ratios[item.id])}`).join("；") + `；总权值 ${totalWeight}`;
       }
       return "";
+    }
+
+    function answerSummary(question) {
+      return formatAnswer(question, state.answers[question.id]);
+    }
+
+    function confidenceLabel(confidence) {
+      return ({ low: "低置信度", medium: "中置信度", high: "高置信度" })[confidence] ?? confidence;
+    }
+
+    function renderAdvice(question) {
+      if (!question.advice) return "";
+      const advice = question.advice;
+      const answer = formatAnswer(question, advice.recommendation);
+      return `
+        <aside class="pmv-advice" aria-label="策划建议">
+          <div class="pmv-advice-header">
+            <p class="pmv-advice-kicker">策划建议 · 不会替你预选</p>
+            <span class="pmv-advice-confidence">${escapeHtml(confidenceLabel(advice.confidence))}</span>
+          </div>
+          <p class="pmv-advice-answer">${advice.recommendation ? "推荐：" : "建议状态："}${escapeHtml(answer)}</p>
+          <p class="pmv-advice-detail"><strong>理由：</strong>${escapeHtml(advice.rationale)}</p>
+          <p class="pmv-advice-detail"><strong>改选条件：</strong>${escapeHtml(advice.reconsiderWhen)}</p>
+        </aside>`;
     }
 
     function buildSubmission() {
@@ -1287,6 +1410,7 @@
             </div>
           </header>
           ${renderInfoPanel()}
+          ${renderAdvice(question)}
           ${state.lastSubmission ? `
             <div class="pmv-recovery-bar">
               <p class="pmv-recovery-copy">上次结果和当前答案仍保留；修改后可重新提交。</p>
@@ -1371,7 +1495,7 @@
         if (!row) return;
         row.querySelector(".pmv-rank-number").textContent = `${index + 1}`;
         const item = itemById(question, id);
-        row.setAttribute("aria-label", `第 ${index + 1} 位：${item.label}。说明：${item.description} 可拖动调整。`);
+        row.setAttribute("aria-label", `第 ${index + 1} 位：${item.label}。${explanationText(item)} 可拖动调整。`);
         list.append(row);
       });
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

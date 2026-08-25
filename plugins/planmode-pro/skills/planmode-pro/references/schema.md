@@ -1,12 +1,12 @@
-# PlanMode Pro schema 2.0
+# PlanMode Pro schema 2.1
 
-The renderer accepts one UTF-8 JSON object. All user-visible data is embedded into the output fragment. Schema 2.0 makes PlanMode Pro a passive card renderer: correlation metadata never controls whether another card is created.
+The renderer accepts one UTF-8 JSON object. All user-visible data is embedded into the output fragment. New cards use schema 2.1, which adds structured option explanations and caller-authored, non-binding advice. Legacy schema 2.0 cards remain renderable. Neither version lets correlation metadata authorize or continue a bounded decision session.
 
 ## Envelope
 
 ```json
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "gateId": "unique-card-id",
   "flowId": "optional-related-card-group",
   "sequence": 23,
@@ -16,44 +16,95 @@ The renderer accepts one UTF-8 JSON object. All user-visible data is embedded in
 }
 ```
 
-- `schemaVersion`, `gateId`, and `questions` are required.
+- `schemaVersion`, `gateId`, and `questions` are required. New cards use `2.1.0`; `2.0.0` is accepted only for backward-compatible rendering.
 - `gateId` is a non-empty caller-supplied card identifier. The stateless renderer echoes it but cannot verify uniqueness across conversation history.
-- `flowId` is optional non-empty grouping metadata. It never starts or continues a workflow.
+- `flowId` is optional non-empty grouping metadata. It never authorizes, starts, or continues a bounded session.
 - `sequence` is optional positive-integer correlation metadata. It may contain gaps and has no increment rule.
 - `round` is not supported.
 - `stage` and `brief` are optional non-empty user-visible strings.
 - `questions` contains 1-6 unique question IDs.
-- Every question requires `id`, `type`, and `prompt`; `description` is optional.
+- Every question requires `id`, `type`, `prompt`, and—under schema 2.1—`advice`; `description` is optional.
 - `required` is an optional boolean and defaults to `true`. An unanswered question with `required: false` may be skipped.
-- Every selectable option, ranking item, matrix row/column, scale value, and allocation item requires stable `id`, `label`, and non-empty `description` strings.
+- Every schema 2.1 selectable option, ranking item, matrix row/column, scale value, and allocation item requires stable `id`, `label`, and non-empty `description`, `rationale`, and `tradeoffs` strings.
+- Legacy schema 2.0 named items require only `id`, `label`, and `description`.
 - Strings are plain local content. The template performs no network requests.
-- `recommended` is not supported. PlanMode Pro renders neutral choices only.
+- Item-level `recommended` flags are not supported. Recommendations belong in the question-level `advice` object and never preselect an answer.
+
+## Named item explanations
+
+Schema 2.1 uses this shape wherever the user can inspect a selectable item:
+
+```json
+{
+  "id": "stable-id",
+  "label": "Concise visible label",
+  "description": "What selecting or using this item means.",
+  "rationale": "Why this item is a meaningful member of the comparison.",
+  "tradeoffs": "Its primary benefit and its primary cost or risk."
+}
+```
+
+The visible label stays compact. The circular `!` trigger exposes the three explanations as “含义”, “为何纳入”, and “收益与代价”.
+
+## Per-question advice
+
+Every schema 2.1 question requires:
+
+```json
+{
+  "advice": {
+    "recommendation": {
+      "type": "single_choice",
+      "optionId": "stable-id"
+    },
+    "rationale": "Why this answer is currently recommended.",
+    "reconsiderWhen": "The condition under which another answer should be chosen or the recommendation revisited.",
+    "confidence": "high"
+  }
+}
+```
+
+- `confidence` is one of `low`, `medium`, or `high`.
+- `recommendation` uses the same type-specific answer shape as a submission answer and must reference available IDs. It is display-only: the template does not copy it into answer state, preselect controls, mark the question complete, or include it in the submission.
+- `recommendation` may be `null` when the evidence does not support a responsible answer. In that case, `rationale` explains the missing basis and `reconsiderWhen` states what evidence or condition would permit a recommendation.
+- Advice is authored by the caller. PlanMode Pro validates and displays it but does not invent its substance.
+
+Recommendation answer shapes are:
+
+| Question type | `recommendation` shape |
+| --- | --- |
+| `single_choice` | `{ "type": "single_choice", "optionId": "...", "otherText": "only when recommending Other" }` |
+| `multi_choice` | `{ "type": "multi_choice", "optionIds": ["..."], "otherText": "only when recommending Other" }` |
+| `ranking` | `{ "type": "ranking", "itemIds": ["complete", "unique", "order"] }` |
+| `matrix_choice` | `{ "type": "matrix_choice", "selections": { "row-id": "column-id" } }` |
+| `scale_choice` | `{ "type": "scale_choice", "valueId": "..." }` |
+| `allocation` | `{ "type": "allocation", "values": { "item-id": 4, "other-item": 6 } }` |
 
 ## Question union
 
 ### `single_choice`
 
-Requires `options` with 1-6 `{ "id", "label", "description" }` entries. `allowOther` defaults to `false`; when it is `true`, non-empty `otherDescription` is required and the card adds one free-text Other choice.
+Requires `options` with 1-6 named-item entries. `allowOther` defaults to `false`; when it is `true`, the card adds one free-text Other choice. Schema 2.1 then requires non-empty `otherDescription`, `otherRationale`, and `otherTradeoffs`; schema 2.0 requires only `otherDescription`.
 
 ### `multi_choice`
 
-Uses the same option-entry rules. `allowOther` defaults to `false`; when it is `true`, non-empty `otherDescription` is required. `minSelections` defaults to 1; `maxSelections` defaults to the option count plus Other when enabled. The bounds must be attainable.
+Uses the same option-entry and Other-explanation rules. `minSelections` defaults to 1; `maxSelections` defaults to the option count plus Other when enabled. The bounds must be attainable, and a structured recommendation must satisfy them.
 
 ### `ranking`
 
-Requires 2-6 `items` with `id`, `label`, and `description`. The initial array order is the initial answer and must remain a unique permutation.
+Requires 2-6 named `items`. The initial array order is the initial answer and must remain a unique permutation. Advice may recommend a different complete permutation without changing that initial answer.
 
 ### `matrix_choice`
 
-Requires 1-6 `rows` and 2-4 `columns`. Both use required `{ "id", "label", "description" }` entries. Every row requires exactly one column answer when the question is answered.
+Requires 1-6 named `rows` and 2-4 named `columns`. Every row requires exactly one column answer when the question is answered or structurally recommended.
 
 ### `scale_choice`
 
-Requires 3-7 `values` with `id`, `label`, and `description`. `defaultValueId` must reference one of those stable value IDs. A default is valid input but does not count as user completion until the user changes it or explicitly continues.
+Requires 3-7 named `values`. `defaultValueId` must reference one of those stable value IDs. A default is valid input but does not count as user completion until the user changes it or explicitly continues. Advice remains separate from the default.
 
 ### `allocation`
 
-Requires 2-6 `items`, numeric `min`, numeric `max` greater than `min`, and positive `step`. Each item requires `id`, `label`, `description`, and a finite aligned `defaultValue` from `min` through `max`. The sum of current values only needs to be greater than zero; it is not locked to 100.
+Requires 2-6 named `items`, numeric `min`, numeric `max` greater than `min`, and positive `step`. Each item also requires a finite aligned `defaultValue` from `min` through `max`. The sum of current values only needs to be greater than zero; it is not locked to 100. Advice allocation values follow the same range, alignment, completeness, and positive-total rules without replacing the defaults.
 
 The effective ratio of each item is calculated as `itemValue / totalWeight`, where `totalWeight` is the sum of all current values. Submissions include the original values, `totalWeight`, and normalized ratios.
 
@@ -62,7 +113,7 @@ The effective ratio of each item is calculated as `itemValue / totalWeight`, whe
 ```json
 {
   "kind": "planmode_pro_submission",
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "gateId": "unique-card-id",
   "flowId": "optional-related-card-group",
   "sequence": 23,
@@ -94,5 +145,6 @@ The effective ratio of each item is calculated as `itemValue / totalWeight`, whe
 - An available send method that rejects remains an observable submission error; the card does not also copy because the host may already have accepted the message.
 - The card does not persist a copy in storage.
 - The follow-up message is `PlanMode Pro 结构化提交：<JSON>`. It contains no instruction to continue, update a ledger, or render another card.
+- Question advice and option explanation metadata are not included in `answers`; only the user's completed answer state is returned.
 
-Consumers may understand existing schema 1.3 submissions and the legacy `planmode_pro_visual_submission` kind for conversation compatibility. New cards never generate them.
+The renderer accepts schema 2.0 input for existing cards and echoes `2.0.0` in their submissions. New cards use schema 2.1. Consumers may also understand existing schema 1.3 submissions and the legacy `planmode_pro_visual_submission` kind for conversation compatibility. New cards never generate those older formats.
